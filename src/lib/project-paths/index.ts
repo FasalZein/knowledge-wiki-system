@@ -20,10 +20,14 @@ export const SPEC_VIEW_FAMILIES = ["features", "prds", "slices", "archive"] as c
 
 export type SpecViewFamily = (typeof SPEC_VIEW_FAMILIES)[number];
 
-type ProjectDocKind =
+type ActiveProjectDocKind =
   | "project-file"
   | "module-spec"
   | "freeform-zone-doc"
+  | "session-handover";
+
+type LegacyProjectSpecKind =
+  | "legacy-backlog"
   | "spec-index"
   | "spec-features-index"
   | "spec-prds-index"
@@ -36,8 +40,9 @@ type ProjectDocKind =
   | "spec-test-plan"
   | "task-hub-index"
   | "task-hub-plan"
-  | "task-hub-test-plan"
-  | "session-handover";
+  | "task-hub-test-plan";
+
+type ProjectDocKind = ActiveProjectDocKind | LegacyProjectSpecKind;
 
 export function projectSpecsDir(project: string) {
   return join(projectRoot(project), "specs");
@@ -115,11 +120,18 @@ export function isCanonicalPrdId(value: string) {
   return PRD_ID_PATTERN.test(value.trim());
 }
 
-export function classifyProjectDocPath(relPath: string): ProjectDocKind | null {
+export function classifyActiveProjectDocPath(relPath: string): ActiveProjectDocKind | null {
   const rel = relPath.replaceAll("\\", "/").replace(/^\.\//u, "");
-  if (["_summary.md", "backlog.md", "decisions.md", "learnings.md"].includes(rel)) return "project-file";
+  if (["_summary.md", "context.md", "decisions.md", "learnings.md"].includes(rel)) return "project-file";
   if (/^modules\/[^/]+\/spec\.md$/u.test(rel)) return "module-spec";
   if (new RegExp(`^(?:${PROJECT_FREEFORM_DOC_DIRS.join("|")})\/.+\.md$`, "u").test(rel)) return "freeform-zone-doc";
+  if (/^handovers\/[^/]+\.md$/u.test(rel)) return "session-handover";
+  return null;
+}
+
+export function classifyLegacyProjectSpecPath(relPath: string): LegacyProjectSpecKind | null {
+  const rel = relPath.replaceAll("\\", "/").replace(/^\.\//u, "");
+  if (rel === "backlog.md") return "legacy-backlog";
   if (rel === "specs/index.md") return "spec-index";
   if (rel === "specs/features/index.md") return "spec-features-index";
   if (rel === "specs/prds/index.md") return "spec-prds-index";
@@ -130,7 +142,6 @@ export function classifyProjectDocPath(relPath: string): ProjectDocKind | null {
   if (/^specs\/prds\/PRD-\d{3,}-[^/]+\.md$/u.test(rel)) return "spec-prd";
   if (/^specs\/plan-[^/]+\.md$/u.test(rel)) return "spec-plan";
   if (/^specs\/test-plan-[^/]+\.md$/u.test(rel)) return "spec-test-plan";
-  if (/^handovers\/[^/]+\.md$/u.test(rel)) return "session-handover";
   const taskMatch = rel.match(/^specs\/slices\/([^/]+)\/(index|plan|test-plan)\.md$/u);
   if (!taskMatch) return null;
   const [, taskId, fileName] = taskMatch;
@@ -140,15 +151,30 @@ export function classifyProjectDocPath(relPath: string): ProjectDocKind | null {
   return "task-hub-test-plan";
 }
 
+export function classifyProjectDocPath(relPath: string): ProjectDocKind | null {
+  return classifyActiveProjectDocPath(relPath) ?? classifyLegacyProjectSpecPath(relPath);
+}
+
+export function isAllowedActiveProjectDocPath(relPath: string) {
+  return classifyActiveProjectDocPath(relPath) !== null;
+}
+
 export function isAllowedProjectDocPath(relPath: string) {
   return classifyProjectDocPath(relPath) !== null;
 }
 
 export function describeAllowedProjectDocPaths() {
   return [
-    "_summary.md | backlog.md | decisions.md | learnings.md",
+    "_summary.md | context.md | decisions.md | learnings.md",
     "modules/<module>/spec.md",
     `${PROJECT_FREEFORM_DOC_DIRS.join(" | ")}/**/*.md`,
+    "handovers/<YYYY-MM-DD>-<session-id>.md",
+  ].join("; ");
+}
+
+export function describeLegacyProjectSpecPaths() {
+  return [
+    "backlog.md",
     "specs/index.md",
     "specs/features/index.md",
     "specs/prds/index.md",
@@ -160,6 +186,5 @@ export function describeAllowedProjectDocPaths() {
     "specs/plan-<slug>.md",
     "specs/test-plan-<slug>.md",
     "specs/slices/<TASK-ID>/{index,plan,test-plan}.md",
-    "handovers/<YYYY-MM-DD>-<session-id>.md",
   ].join("; ");
 }

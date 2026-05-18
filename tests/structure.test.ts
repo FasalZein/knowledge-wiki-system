@@ -3,7 +3,10 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { PROJECT_DIRS } from "../src/constants";
 import {
+  classifyLegacyProjectSpecPath,
   classifyProjectDocPath,
+  describeAllowedProjectDocPaths,
+  isAllowedActiveProjectDocPath,
   isAllowedProjectDocPath,
   isCanonicalFeatureId,
   isCanonicalPrdId,
@@ -46,6 +49,22 @@ describe("project path primitives", () => {
 });
 
 describe("project structure contract", () => {
+  test("splits active project docs from legacy specs classifiers", () => {
+    expect(isAllowedActiveProjectDocPath("_summary.md")).toBe(true);
+    expect(isAllowedActiveProjectDocPath("context.md")).toBe(true);
+    expect(isAllowedActiveProjectDocPath("architecture/context-map.md")).toBe(true);
+    expect(isAllowedActiveProjectDocPath("backlog.md")).toBe(false);
+    expect(isAllowedActiveProjectDocPath("specs/index.md")).toBe(false);
+    expect(classifyLegacyProjectSpecPath("specs/index.md")).toBe("spec-index");
+    expect(classifyLegacyProjectSpecPath("specs/features/FEAT-001-auth-platform.md")).toBe("spec-feature");
+    expect(classifyProjectDocPath("specs/index.md")).toBe("spec-index");
+    const activeDescription = describeAllowedProjectDocPaths();
+    expect(activeDescription).toContain("context.md");
+    expect(activeDescription).not.toContain("backlog.md");
+    expect(activeDescription).not.toContain("specs/index.md");
+    expect(activeDescription).not.toContain("specs/features/FEAT");
+  });
+
   test("allows current canonical project doc families", () => {
     expect(classifyProjectDocPath("_summary.md")).toBe("project-file");
     expect(classifyProjectDocPath("modules/auth/spec.md")).toBe("module-spec");
