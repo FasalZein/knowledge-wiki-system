@@ -1,7 +1,7 @@
 import { join, relative } from "node:path";
 import { VAULT_ROOT } from "../../../constants";
 import { assertExists, projectRoot } from "../../../cli-shared";
-import { readText } from "../../../lib/fs";
+import { exists, readText } from "../../../lib/fs";
 
 import type { ProjectBacklogItem } from "../../../shared/contracts/project-task-read-model";
 
@@ -16,6 +16,18 @@ export async function backlogPathFor(project: string) {
   const backlogPath = join(root, "backlog.md");
   await assertExists(backlogPath, `backlog not found: ${relative(VAULT_ROOT, backlogPath)}`);
   return backlogPath;
+}
+
+export async function optionalBacklogPathFor(project: string) {
+  const root = projectRoot(project);
+  await assertExists(root, `project not found: ${project}`);
+  const backlogPath = join(root, "backlog.md");
+  return exists(backlogPath).then((found) => found ? backlogPath : null);
+}
+
+export function emptyParsedBacklog(): ParsedBacklog {
+  const sections = Object.fromEntries(BACKLOG_SECTIONS.map((section) => [section, [] as BacklogItem[]]));
+  return { intro: [], sections, extras: {}, order: [...BACKLOG_SECTIONS] };
 }
 
 export async function readNormalizedText(path: string) {

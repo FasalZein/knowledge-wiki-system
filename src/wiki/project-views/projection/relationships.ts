@@ -1,7 +1,7 @@
 import { join, relative } from "node:path";
 import { VAULT_ROOT } from "../../../constants";
 import { createdAt, projectRoot, safeMatter } from "../../../cli-shared";
-import { readText } from "../../../lib/fs";
+import { exists, readText } from "../../../lib/fs";
 import { classifyProjectDocPath, toVaultWikilinkPath } from "../../../lib/structure";
 import { walkMarkdown } from "../../../lib/vault";
 
@@ -102,6 +102,7 @@ export function buildProjectPageIndex(pageRows: ProjectPageRow[]): ProjectPageIn
 
 export async function collectTaskHubSections(project: string, pageRows: ProjectPageRow[]) {
   const backlogPath = join(projectRoot(project), "backlog.md");
+  if (!await exists(backlogPath)) return new Map<string, string[]>();
   const raw = await readText(backlogPath);
   const rowsByTaskId = new Map<string, string>();
   for (const row of pageRows) {

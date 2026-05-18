@@ -13,8 +13,8 @@ type WorkspaceProjectRow = {
   project: string;
   title: string;
   summaryLink: string;
-  backlogLink: string;
-  specsLink: string;
+  backlogLink: string | null;
+  specsLink: string | null;
   status: string;
   statusOrder: number;
   focus: string;
@@ -67,12 +67,15 @@ async function collectWorkspaceProjectRows(projects: string[]): Promise<Workspac
     } else {
       title = project;
     }
+    const projectDir = projectRoot(project);
+    const backlogLink = await exists(join(projectDir, "backlog.md")) ? `projects/${project}/backlog` : null;
+    const specsLink = await exists(join(projectDir, "specs", "index.md")) ? `projects/${project}/specs/index` : null;
     return {
       project,
       title,
       summaryLink: `projects/${project}/_summary`,
-      backlogLink: `projects/${project}/backlog`,
-      specsLink: `projects/${project}/specs/index`,
+      backlogLink,
+      specsLink,
       status: humanizeStatus(rawStatus),
       statusOrder: workspaceStatusOrder(rawStatus),
       focus,
@@ -131,11 +134,18 @@ function buildWorkspaceDashboardTarget(projects: WorkspaceProjectRow[]): IndexTa
     "| Project | Status | Focus | Coverage |",
     "|---------|--------|-------|----------|",
     ...(projects.length
-      ? projects.map((project) => `| [[${project.summaryLink}|${escapeTableCell(project.title)}]] · [[${project.backlogLink}|backlog]] · [[${project.specsLink}|specs]] | ${escapeTableCell(project.status)} | ${escapeTableCell(project.focus)} | ${escapeTableCell(renderWorkspaceCoverage(project))} |`)
+      ? projects.map((project) => `| ${renderWorkspaceProjectLinks(project)} | ${escapeTableCell(project.status)} | ${escapeTableCell(project.focus)} | ${escapeTableCell(renderWorkspaceCoverage(project))} |`)
       : ["| (none onboarded yet) |  |  |  |"]),
     "",
   ];
   return { path: relative(VAULT_ROOT, workspaceProjectsDashboardPath()).replaceAll("\\", "/"), content: `${out.join("\n")}\n` };
+}
+
+function renderWorkspaceProjectLinks(project: WorkspaceProjectRow) {
+  const links = [`[[${project.summaryLink}|${escapeTableCell(project.title)}]]`];
+  if (project.backlogLink) links.push(`[[${project.backlogLink}|backlog]]`);
+  if (project.specsLink) links.push(`[[${project.specsLink}|specs]]`);
+  return links.join(" · ");
 }
 
 function renderWorkspaceCoverage(project: WorkspaceProjectRow) {

@@ -51,7 +51,15 @@ describe("wiki project orientation commands", () => {
     const result = runWiki(["scaffold-project", "demo"], env);
 
     expect(result.exitCode).toBe(0);
-    expect(readFileSync(join(vault, "projects", "demo", "_summary.md"), "utf8")).toContain("title:");
+    const summary = readFileSync(join(vault, "projects", "demo", "_summary.md"), "utf8");
+    expect(summary).toContain("title:");
+    expect(summary).not.toContain("[[projects/demo/backlog]]");
+    expect(summary).not.toContain("[[projects/demo/specs/index]]");
+    expect(existsSync(join(vault, "projects", "demo", "backlog.md"))).toBe(false);
+    const dashboard = readFileSync(join(vault, "projects", "_dashboard.md"), "utf8");
+    expect(dashboard).toContain("[[projects/demo/_summary|demo]]");
+    expect(dashboard).not.toContain("[[projects/demo/backlog|backlog]]");
+    expect(dashboard).not.toContain("[[projects/demo/specs/index|specs]]");
     const context = readFileSync(join(vault, "projects", "demo", "context.md"), "utf8");
     expect(context).toContain("Canonical project context index");
     expect(context).toContain("[[projects/demo/bugs/BUG-0001-example|BUG-0001]]");

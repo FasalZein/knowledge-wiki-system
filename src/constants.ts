@@ -22,7 +22,7 @@ export const PROJECT_DIRS = [
   "specs",
 ] as const;
 
-export const PROJECT_FILES = ["_summary.md", "context.md", "backlog.md", "decisions.md", "learnings.md"] as const;
+export const PROJECT_FILES = ["_summary.md", "context.md", "decisions.md", "learnings.md"] as const;
 
 export const MODULE_REQUIRED_HEADINGS = [
   "## Highlights",

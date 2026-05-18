@@ -3,7 +3,7 @@ import { safeMatter } from "../../../cli-shared";
 import { projectTaskHubPath, projectTaskPlanPath, projectTaskTestPlanPath, toVaultMarkdownPath } from "../../../lib/structure";
 import { agentNamesEqual, readProjectAgents } from "../../../lib/agents";
 import { hasSliceDocScaffoldPlaceholders } from "../../../lib/slices/placeholders";
-import { backlogPathFor, readNormalizedText, parseBacklog } from "./io";
+import { emptyParsedBacklog, optionalBacklogPathFor, readNormalizedText, parseBacklog } from "./io";
 import type { BacklogItem } from "./io";
 import type { ProjectBacklogFocus, ProjectTaskContext, ProjectTaskDocState } from "../../../shared/contracts/project-task-read-model";
 import { relative } from "node:path";
@@ -15,10 +15,10 @@ export type BacklogTaskContext = ProjectTaskContext;
 export type BacklogFocus = ProjectBacklogFocus;
 
 export async function collectBacklog(project: string) {
-  const backlogPath = await backlogPathFor(project);
-  const parsed = parseBacklog(await readNormalizedText(backlogPath));
+  const backlogPath = await optionalBacklogPathFor(project);
+  const parsed = backlogPath ? parseBacklog(await readNormalizedText(backlogPath)) : emptyParsedBacklog();
   const sections = await projectBacklogSections(project, parsed.sections);
-  return { project, backlogPath: relative(VAULT_ROOT, backlogPath), sections };
+  return { project, backlogPath: backlogPath ? relative(VAULT_ROOT, backlogPath) : null, sections };
 }
 
 async function projectBacklogSections(project: string, sections: Record<string, BacklogItem[]>) {
