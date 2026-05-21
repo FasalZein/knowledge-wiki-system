@@ -54,9 +54,10 @@ export function buildCanonicalProtocolSource(project: string, scope: ProtocolSco
       "Use `wiki init <project> --repo <path>` for repo/vault orientation; AGENTS.md and CLAUDE.md updates are wiki-owned internals, not operator commands.",
     ],
     skillRoutingLines: [
-      'When the user says "wiki" in any context → load `/wiki` skill.',
-      'When the user says "forge", "feature", "slice", or "PRD" → load `/forge` skill.',
-      "When implementing, building, or fixing non-trivial work → load `/forge` skill.",
+      'BEFORE changing files: invoke `/wiki` and `/forge` skills. Do not proceed without them.',
+      'When the user mentions "wiki", vault, memory, retrieval, or research → invoke `/wiki`.',
+      'When the user mentions "forge", feature, slice, PRD, plan, or implementation → invoke `/forge`.',
+      'When ending a session or transferring work → invoke `/handover`.',
       "All project artifacts (PRDs, slices, handovers, research) are created through the `wiki` CLI, never by writing markdown files directly.",
     ],
     vaultGuardrailLines: [

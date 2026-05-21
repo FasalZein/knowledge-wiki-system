@@ -1,6 +1,12 @@
 ---
 name: forge
 description: Forge tracked lifecycle for features, slices, evidence, review, and close. Use when the user says forge, plans features, runs slices, or closes delivery work.
+when_to_use: >
+  Triggered by: forge, feature, slice, PRD, plan, lifecycle, evidence,
+  TDD, review, close, start slice, run slice, forge next, forge status,
+  forge plan, implementation, tracked work, delivery, ship, scope.
+  Also trigger when the user wants to plan a feature, start implementation,
+  record TDD evidence, run a review, or close a slice.
 ---
 
 <skill_context>

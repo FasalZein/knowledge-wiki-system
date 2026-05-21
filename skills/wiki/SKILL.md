@@ -1,6 +1,12 @@
 ---
 name: wiki
 description: Wiki vault memory — retrieval, freshness, research, handovers. Use when the user says wiki, asks about vault, project memory, or knowledge context.
+when_to_use: >
+  Triggered by: wiki, vault, knowledge, memory, retrieval, freshness,
+  research, handover, checkpoint, resume, drift, recall, second brain,
+  project context, ask wiki, wiki search, wiki ask, wiki resume.
+  Also trigger when the user mentions vault root, KNOWLEDGE_VAULT_ROOT,
+  project memory, or wants to search/retrieve stored knowledge.
 ---
 
 <skill_context>

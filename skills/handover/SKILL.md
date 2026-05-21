@@ -2,6 +2,12 @@
 name: handover
 description: Compact current work into a next-agent handover. Use when ending a session, the user says handover, transferring work, or preserving continuity.
 argument-hint: "What will the next session be used for?"
+when_to_use: >
+  Triggered by: handover, hand over, hand off, handoff, end session,
+  wrap up, transfer work, save progress, next agent, continuity,
+  session ending, done for now, stopping work, passing off.
+  Also trigger when the user is finishing a session and wants to
+  preserve context for the next agent.
 ---
 
 <skill_context>
