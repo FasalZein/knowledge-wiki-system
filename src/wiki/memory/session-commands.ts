@@ -4,7 +4,7 @@ import { printJson, printLine } from "../../lib/cli-output";
 import { readLatestForgeHandover, writeForgeHandover } from "./handover/store";
 import { detectForgeHandoverStaleness, renderHandoverRecoveryPrompt } from "./handover/freshness";
 import { renderStructuredHandoverPrompt } from "./handover/render";
-import { loadForgeProjectProjection } from "../../forge/vault/load-project";
+import { loadForgeProjectProjection, loadForgeSliceStatus } from "../../forge/vault/load-project";
 import { buildPromptPacket } from "../../wiki/memory/prompt-packet";
 import { tailMemoryLog, writeMemoryLogEntry, writeMemoryNote } from "../../wiki/memory/store";
 
@@ -124,17 +124,17 @@ export async function handoverCommand(args: string[]): Promise<void> {
   const project = positional[0];
   requireValue(project, "project");
   const sessionId = readFlagValue(args, "--session") ?? new Date().toISOString().slice(0, 10);
-  const summary = readFlagValue(args, "--summary");
-  const nextAction = readFlagValue(args, "--next-action");
-  const operatorPrompt = readFlagValue(args, "--prompt");
-  requireValue(summary, "--summary");
-  requireValue(nextAction, "--next-action");
-  requireValue(operatorPrompt, "--prompt");
-  const relatedPrds = readRepeatedFlagValues(args, "--prd");
-  const relatedSlices = readRepeatedFlagValues(args, "--slice");
   const repo = readFlagValue(args, "--repo") ?? ".";
   const base = readFlagValue(args, "--base") ?? "HEAD";
-  const runbookCommands = readRepeatedFlagValues(args, "--command");
+  const auto = await buildHandoverDefaults(project, repo);
+  const summary = readFlagValue(args, "--summary") ?? auto.summary;
+  const nextAction = readFlagValue(args, "--next-action") ?? auto.nextAction;
+  const operatorPrompt = readFlagValue(args, "--prompt") ?? auto.operatorPrompt;
+  const relatedPrds = mergeUnique(auto.relatedPrds, readRepeatedFlagValues(args, "--prd"));
+  const relatedSlices = mergeUnique(auto.relatedSlices, readRepeatedFlagValues(args, "--slice"));
+  const relatedFeatures = mergeUnique(auto.relatedFeatures, readRepeatedFlagValues(args, "--feature"));
+  const explicitRunbookCommands = readRepeatedFlagValues(args, "--command");
+  const runbookCommands = explicitRunbookCommands.length > 0 ? explicitRunbookCommands : auto.runbookCommands;
   const resolvedBase = await resolveHandoverBase(repo, base);
   const result = await writeForgeHandover({
     project,
@@ -145,7 +145,7 @@ export async function handoverCommand(args: string[]): Promise<void> {
     copyPastePrompt: operatorPrompt,
     baseRevision: resolvedBase,
     runbookCommands,
-    relatedFeatures: readRepeatedFlagValues(args, "--feature"),
+    relatedFeatures,
     relatedPrds,
     relatedSlices,
   });
@@ -191,10 +191,55 @@ async function resolveHandoverBase(repo: string, base: string): Promise<string> 
   }
 }
 
+async function buildHandoverDefaults(project: string, repo: string) {
+  const projection = await loadForgeProjectProjection(project);
+  const relatedSlices = projection.status === "active"
+    ? [projection.activeSliceId]
+    : projection.status === "ready"
+      ? [projection.nextSliceId]
+      : [];
+  const sliceStatuses = await Promise.all(relatedSlices.map((sliceId) => loadForgeSliceStatus(project, sliceId)));
+  const relatedPrds = uniqueStrings(sliceStatuses.flatMap((status) => "parentPrd" in status && status.parentPrd ? [status.parentPrd] : []));
+  const relatedFeatures = uniqueStrings(sliceStatuses.flatMap((status) => "parentFeature" in status && status.parentFeature ? [status.parentFeature] : []));
+  const runbookCommands = projection.nextCommand ? [projection.nextCommand] : [`wiki forge next ${project} --repo ${repo} --json`];
+  return {
+    summary: renderAutoHandoverSummary(projection),
+    nextAction: readProjectionNextAction(projection),
+    operatorPrompt: renderAutoHandoverPrompt(project, projection),
+    relatedFeatures,
+    relatedPrds,
+    relatedSlices,
+    runbookCommands,
+  };
+}
+
 function readProjectionNextAction(projection: Awaited<ReturnType<typeof loadForgeProjectProjection>>): string {
   if (projection.status === "conflict") return "resolve-conflict";
   if (projection.status === "needs-repair") return "repair-canonical-records";
   return projection.nextAction;
+}
+
+function renderAutoHandoverSummary(projection: Awaited<ReturnType<typeof loadForgeProjectProjection>>): string {
+  if (projection.status === "active") return `Active Forge slice ${projection.activeSliceId}; continue from current Forge truth.`;
+  if (projection.status === "ready") return `Ready Forge slice ${projection.nextSliceId}; start from current Forge truth.`;
+  if (projection.status === "drafts") return `Draft Forge slices are ready for release decision.`;
+  if (projection.status === "planning-session") return `Planning session ${projection.sessionId} is the next workflow step.`;
+  if (projection.status === "empty") return "No active Forge slice; plan the next scoped outcome if work remains.";
+  return "Forge project needs repair before continuing.";
+}
+
+function renderAutoHandoverPrompt(project: string, projection: Awaited<ReturnType<typeof loadForgeProjectProjection>>): string {
+  if (projection.status === "active") return `Continue ${project} slice ${projection.activeSliceId} using current Forge truth.`;
+  if (projection.status === "ready") return `Start ${project} slice ${projection.nextSliceId} using current Forge truth.`;
+  return `Continue ${project} from current Forge truth.`;
+}
+
+function mergeUnique(first: readonly string[], second: readonly string[]): readonly string[] {
+  return uniqueStrings([...first, ...second]);
+}
+
+function uniqueStrings(values: readonly string[]): readonly string[] {
+  return [...new Set(values)];
 }
 
 function readPositionalArgs(args: readonly string[], valueFlags: readonly string[]): readonly string[] {

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { cleanupTempPaths, initVault, runWiki, tempDir } from "../test-helpers";
 import { resolveWikiCommand } from "../../src/wiki";
@@ -12,10 +12,42 @@ function createVault() {
   return vault;
 }
 
+function writeReadySlice(vault: string) {
+  const sliceDir = join(vault, "projects", "demo", "forge", "slices", "DEMO-001");
+  mkdirSync(sliceDir, { recursive: true });
+  writeFileSync(join(sliceDir, "index.md"), `---\ntitle: DEMO-001 Ready slice\ntype: forge-slice\nproject: demo\ntask_id: DEMO-001\nparent_feature: FEAT-001\nparent_prd: PRD-001\nstatus: ready\n---\n# DEMO-001\n`, "utf8");
+}
+
 describe("Forge typed handover command", () => {
   test("top-level handover routes to Forge typed handover instead of removed session handover", () => {
     expect(resolveWikiCommand(["handover", "demo"]).command).toBe("handover");
     expect(resolveWikiCommand(["agent-handover", "demo"]).command).toBe("handover");
+  });
+
+  test("auto-discovers the common handover context without flag choreography", () => {
+    const vault = createVault();
+    writeReadySlice(vault);
+
+    const result = runWiki(["handover", "demo", "--repo", ".", "--json"], { vault });
+
+    expect(result.exitCode).toBe(0);
+    const payload = result.json();
+    expect(payload).toMatchObject({
+      status: "written",
+      project: "demo",
+      handover: {
+        kind: "handover",
+        relatedFeatures: ["FEAT-001"],
+        relatedPrds: ["PRD-001"],
+        relatedSlices: ["DEMO-001"],
+        nextAction: "start-ready-slice",
+      },
+    });
+    expect(payload.path).toMatch(/^projects\/demo\/forge\/handovers\/\d{4}-\d{2}-\d{2}\.md$/);
+    expect(payload.nextSessionPrompt).toContain("wiki checkpoint demo --repo");
+    expect(payload.nextSessionPrompt).toContain("wiki forge next demo --repo");
+    expect(payload.nextSessionPrompt).toContain("wiki forge start demo DEMO-001");
+    expect(payload.handoff.instruction).toContain("Return this prompt to the user verbatim");
   });
 
   test("writes durable forge handover and returns user-facing next-session prompt", () => {
