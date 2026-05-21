@@ -2,12 +2,12 @@ export { maintainProject, collectMaintenancePlan, collapseActions } from "./main
 export { readinessReviewProject, collectReadinessReview } from "./readiness/review";
 export { refreshProject, refreshFromGit, refreshOnMerge } from "./refresh";
 export { syncProject } from "./sync";
-export { discoverProject, ingestDiff } from "./discover";
-export { dashboardProject } from "./dashboard";
-export { checkpoint, collectCheckpoint } from "./checkpoint";
+export { discoverProject, ingestDiff } from "./doctor/discover";
+export { dashboardProject } from "./doctor/dashboard";
+export { checkpoint, collectCheckpoint } from "./checkpoint/index";
 export { commitCheck, installGitHook } from "./commit-check";
 export { doctorProject, compactDoctorForJson } from "./doctor";
 export { readinessCheckProject, collectReadinessCheck } from "./readiness/check";
 export { lintRepo } from "./lint-repo";
-export { driftCheck } from "./drift";
+export { driftCheck } from "./drift/index";
 export { isTestFile } from "./test-health";

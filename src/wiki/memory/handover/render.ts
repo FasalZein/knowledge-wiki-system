@@ -1,5 +1,14 @@
 import type { ForgeHandoverRecord } from "./schema";
 
+export function renderRequiredSkillsBlock(): string {
+  return [
+    "Required skills before changing files:",
+    "- /wiki for vault memory, freshness, handover, and retrieval",
+    "- /forge for tracked lifecycle, phase packets, evidence, review, and close",
+    "- /handover when ending/transferring the session",
+  ].join("\n");
+}
+
 export type HandoverPromptInput = {
   readonly project: string;
   readonly summary: string;
@@ -71,6 +80,8 @@ export function renderStructuredHandoverPrompt(input: HandoverPromptInput): stri
     `Continue ${input.project} from the Forge handover${input.handoverPath ? ` at ${input.handoverPath}` : ""}.`,
     "",
     "Do not reconstruct the prior conversation. Read the handover record, current Forge truth, and explicitly referenced artifacts only. Run broad wiki queries only if the handover is stale or references are missing.",
+    "",
+    renderRequiredSkillsBlock(),
     "",
     "Minimal refresh:",
     `- wiki checkpoint ${input.project} --repo ${quoteShell(input.repo ?? ".")} --base ${quoteShell(input.base ?? "HEAD")}`,

@@ -19,6 +19,19 @@ describe("vault folder health", () => {
     expect(result.json<{ issues: string[] }>().issues).toContain("projects/demo/forge/slices/DEMO-001/index.md forge lifecycle record missing CLI write metadata: written_by, write_intent, write_command");
   });
 
+  test("lint-vault passes when forge file has written_by stamp", () => {
+    const vault = tempDir("wiki-vault-stamp-present");
+    initVault(vault);
+    const sliceDir = join(vault, "projects", "demo", "forge", "slices", "DEMO-002");
+    mkdirSync(sliceDir, { recursive: true });
+    writeFileSync(join(sliceDir, "index.md"), `---\ntitle: DEMO-002 proper slice\ntype: forge-slice\nproject: demo\ntask_id: DEMO-002\nstatus: draft\nwritten_by: wiki-cli\nwrite_intent: forge-plan\nwrite_command: wiki forge plan\n---\n# DEMO-002\n`, "utf8");
+
+    const result = runWiki(["lint-vault", "--json"], { vault });
+
+    const payload = result.json<{ issues: string[] }>();
+    expect(payload.issues.some((issue) => issue.includes("DEMO-002"))).toBe(false);
+  });
+
   test("lint-vault classifies ghost projects and generated projections without moving files", () => {
     const vault = tempDir("wiki-vault");
     initVault(vault);

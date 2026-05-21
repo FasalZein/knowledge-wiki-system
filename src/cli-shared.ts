@@ -9,41 +9,27 @@ export { readFlagValue, readFlagValues } from "./lib/cli-utils";
 
 export const FORCE_CONFIRM_FLAG = "--yes-really-force";
 
-const DEFAULT_HELP_TEXT = `wiki CLI — Second-brain help.
+const DEFAULT_HELP_TEXT = `wiki CLI — Second-brain + optional Forge lifecycle.
 
-Contract:
-  wiki = second brain / memory
-  forge = optional workflow layer
-  full catalog: wiki help --all
+Quick start:
+  wiki resume <project> --repo <path> --base <rev>
+  wiki forge next <project> --repo <path> --json
+
+Plan:
+  wiki plan <project> <feature> --file <answer.md> --json
+
+Handover:
+  wiki handover <project> --repo <path> --json
 
 Retrieval:
   wiki ask <project> <question...>
   wiki search [--hybrid] <query...>
-  wiki query [--expand|--bm25] <query...>
-  wiki qmd-status
 
 Research:
   wiki research scaffold <topic>
   wiki research file <topic> --project <project> <title>
-  wiki research status [topic] [--project <project>] [--json]
-  wiki research ingest <topic> --project <project> <source-url-or-path...>
-  wiki research lint [topic] [--json]
-  wiki research audit [topic] [--json]
-  wiki research handoff <research-page> <projects/<project>/decisions|projects/<project>/architecture/domain-language>
-  wiki research bridge <research-page> --project <project> --slice <slice-id> [--json]
-  wiki research migrate-projects [--project <legacy-project>] [--to-project <project>] [--write] [--json]
-  wiki source ingest <path-or-url...> [--topic <topic>] [--title <title>] [--bucket <name>]
 
-Second-brain management:
-  wiki init <project> [--repo <path>]
-  wiki scaffold-project <project>
-  wiki prune-empty-dirs <project> [--write] [--json]
-  wiki prune-ghost-projects [--write] [--json]
-  wiki summary <project> [--repo <path>] [--json]
-  wiki resume <project> [--repo <path>] [--base <rev>] [--json]
-
-Optional workflow:
-  forge lives under: wiki forge ...
+Full catalog: wiki help --all
 `;
 
 const FULL_HELP_CATALOG = `Session:
@@ -65,7 +51,7 @@ Workflow / Forge:
   wiki forge improve <project> [--json]
   wiki forge grill record <project> [--context-file <path> [--context <name>]] [--decision-title <title> --decision-file <path>] [--tag <id> ...] [--json]
 
-Internal / Repair:
+Internal / Repair (phase-packet-driven — do not pick manually):
   wiki forge start <project> [slice-id] [--agent <name>] [--repo <path>] [--json]
   wiki forge check <project> [slice-id] [--repo <path>] [--base <rev>] [--worktree] [--dry-run] [--json]
   wiki forge close <project> [slice-id] [--repo <path>] [--base <rev>] [--worktree] [--dry-run] [--json]
@@ -117,7 +103,6 @@ Project Setup:
   wiki create-module <project> <module> [--source <path...>]
   wiki normalize-module <project> <module> [--write]
   wiki sync <project> [--repo <path>] [--write] [--json]
-  wiki init <project> [--repo <path>]
   wiki scaffold-layer <name>
   wiki create-layer-page <layer> <title...>
   wiki lint-vault [--json]

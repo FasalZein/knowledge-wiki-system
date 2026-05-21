@@ -130,4 +130,16 @@ describe("Forge typed handover command", () => {
     expect(markdown).not.toContain("## Copy/paste prompt for next session");
     expect(markdown).not.toContain("Session summary:");
   });
+
+  test("handover next-session prompt includes required skills block", () => {
+    const vault = createVault();
+    writeReadySlice(vault);
+    const result = runWiki(["handover", "demo", "--repo", ".", "--json"], { vault });
+    expect(result.exitCode).toBe(0);
+    const prompt = result.json().nextSessionPrompt;
+    expect(prompt).toContain("Required skills before changing files:");
+    expect(prompt).toContain("/wiki for vault memory, freshness, handover, and retrieval");
+    expect(prompt).toContain("/forge for tracked lifecycle, phase packets, evidence, review, and close");
+    expect(prompt).toContain("/handover when ending/transferring the session");
+  });
 });

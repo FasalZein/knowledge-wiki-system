@@ -4,7 +4,7 @@ import { nowIso, orderFrontmatter, projectRoot, requireValue, safeMatter, writeN
 import { VAULT_ROOT } from "../../constants";
 import { exists, readText } from "../../lib/fs";
 import { END_MARKER, PROTOCOL_FILES, START_MARKER, renderProtocolSurface, type ProtocolScope } from "../../wiki/protocol/source/index";
-import { resolveStateContract } from "../../lib/state-contract";
+import { resolveStateContract } from "../../shared/contracts/state-contract";
 import { resolveRepoPath } from "../../lib/verification";
 import { parseEntryUpdated } from "../../git-utils";
 import { collectStaleIndexTargets, writeNamedNavigationTargets } from "../../wiki/project-views";

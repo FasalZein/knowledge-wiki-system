@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { slugify, parsePrdArgs, parseProjectAndName } from "../src/wiki/project-views/planning";
+import { slugify, parsePrdArgs, parseProjectAndName } from "../src/wiki/project-views/planning/index";
 
 describe("slugify", () => {
   test("lowercases input", () => {

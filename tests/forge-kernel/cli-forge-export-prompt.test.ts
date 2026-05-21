@@ -63,6 +63,26 @@ describe("Forge export prompt", () => {
     expect(prompt).toContain("Continue demo Forge.");
   });
 
+  test("prompt packet includes required skills block", () => {
+    const vault = createVault();
+    const result = runWiki(["export-prompt", "demo", "--json"], { vault });
+    expect(result.exitCode).toBe(0);
+    const prompt = result.json().prompt;
+    expect(prompt).toContain("Required skills before changing files:");
+    expect(prompt).toContain("/wiki for vault memory, freshness, handover, and retrieval");
+    expect(prompt).toContain("/forge for tracked lifecycle, phase packets, evidence, review, and close");
+    expect(prompt).toContain("/handover when ending/transferring the session");
+  });
+
+  test("prompt packet references v2 operator commands", () => {
+    const vault = createVault();
+    const result = runWiki(["export-prompt", "demo", "--json"], { vault });
+    expect(result.exitCode).toBe(0);
+    const prompt = result.json().prompt;
+    expect(prompt).toContain("wiki handover");
+    expect(prompt).toContain("wiki forge next");
+  });
+
   test("stale handover prompt is labeled historical and paired with current recovery prompt", () => {
     const { vault, repo } = setupVaultAndRepo();
     writeReadySlice(vault);

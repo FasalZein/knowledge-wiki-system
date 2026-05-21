@@ -143,6 +143,28 @@ describe("skill manuals after legacy cutover", () => {
     expect(readFileSync("skills/tdd/refactoring.md", "utf8")).toContain("Refactor Candidates");
   });
 
+  test("skill docs reference v2 simplified operator commands", () => {
+    const wiki = skill("wiki");
+    const forge = skill("forge");
+    const handover = skill("handover");
+
+    // v2 plan command
+    expect(forge).toContain("wiki plan <project> <feature> --file <answer.md> --json");
+    // v2 handover command (low-friction)
+    expect(handover).toContain("wiki handover <project> --repo <path> --json");
+    // v2 forge next command
+    expect(forge).toContain("wiki forge next <project> --repo <path> --json");
+    // v2 forge status command
+    expect(forge).toContain("wiki forge status <project> [slice] --repo <path> --json");
+
+    // No direct lifecycle markdown writes guidance
+    expect(wiki).toContain("Do not write lifecycle markdown directly");
+    expect(forge).toContain("Do not write lifecycle markdown directly");
+
+    // Required skills block reference
+    expect(handover).toContain("Required skills before changing files");
+  });
+
   test("workflow skills obey deterministic phase packets", () => {
     const forge = skill("forge");
     const wiki = skill("wiki");

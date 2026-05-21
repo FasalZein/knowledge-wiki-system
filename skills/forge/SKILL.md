@@ -1,6 +1,6 @@
 ---
 name: forge
-description: Tracked implementation lifecycle for features, slices, evidence, review, and close. Use when planning, running, or closing delivery work.
+description: Forge tracked lifecycle for features, slices, evidence, review, and close. Use when the user says forge, plans features, runs slices, or closes delivery work.
 ---
 
 <skill_context>
@@ -39,9 +39,12 @@ Use the operator commands below for production work; internal commands are phase
 ## Operator commands
 
 - Orient/freshness: `wiki resume <project> --repo <path> --base <rev>`, `wiki checkpoint <project> --repo <path> --base <rev>`
-- Inspect: `wiki forge next <project> --repo <path>`, `wiki forge status <project> [slice] --repo <path> --json`, `wiki forge help`
-- Plan/run: `wiki forge plan <project> <feature-name> --repo <path>`, `wiki forge run <project> [slice-id] --repo <path>`
+- Inspect: `wiki forge next <project> --repo <path> --json`, `wiki forge status <project> [slice] --repo <path> --json`, `wiki forge help`
+- Plan: `wiki plan <project> <feature> --file <answer.md> --json`, `wiki forge plan <project> <feature-name> --repo <path>`
+- Run: `wiki forge run <project> [slice-id] --repo <path>`
 - Improve/grill: `wiki forge improve <project> --json`, `wiki forge grill record <project> ... --json`
+
+Do not write lifecycle markdown directly; use Forge commands for all lifecycle state changes.
 
 ## Internal lifecycle commands (phase-packet-driven)
 

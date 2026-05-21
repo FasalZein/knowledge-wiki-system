@@ -3,6 +3,7 @@ import { readOneShotPlan, type OneShotPrd } from "./one-shot-plan";
 import { requireValue } from "../../cli-shared";
 import { printJson, printLine } from "../../lib/cli-output";
 import { renderPlanBlocked, renderPlanMutation } from "./plan-rendering";
+import { scaffoldPlanningArtifacts } from "../vault/scaffold-planning-artifacts";
 import {
   addPlanningPrd,
   addPlanningSlice,
@@ -43,6 +44,12 @@ export async function forgePlanCommand(args: string[]): Promise<void> {
     const result = await createPlanningArtifacts({ project: parsed.project, featureName: parsed.featureName });
     if (json) printJson({ status: "created", session: result.session, artifacts: result.artifacts });
     else printLine(`created ${result.artifacts.featureId} with ${result.artifacts.prds.length} PRD(s)`);
+    return;
+  }
+  if (parsed.action === "scaffold") {
+    const result = await scaffoldPlanningArtifacts({ project: parsed.project, featureName: parsed.featureName });
+    if (json) printJson(result);
+    else printLine(`scaffolded ${result.paths.length} files for ${parsed.featureName}`);
     return;
   }
   if (parsed.action === "answer") {
@@ -101,13 +108,14 @@ export async function forgePlanCommand(args: string[]): Promise<void> {
   throw Object.assign(new Error("planning session required before PRD and slice creation"), { exitCode: 1 });
 }
 
-type PlanAction = "status" | "answer" | "add-prd" | "add-slice" | "complete-session" | "create-artifacts" | "one-shot";
+type PlanAction = "status" | "answer" | "add-prd" | "add-slice" | "complete-session" | "create-artifacts" | "one-shot" | "scaffold";
 
 type ParsedPlanArgs =
   | { readonly project: string; readonly featureName: string; readonly action: "one-shot"; readonly response: string; readonly prds: readonly OneShotPrd[] }
   | { readonly project: string; readonly featureName: string; readonly action: "answer"; readonly skill?: PlanningSkill; readonly answerId?: string; readonly response?: string; readonly recommendation?: string; readonly prdName?: string }
   | { readonly project: string; readonly featureName: string; readonly action: "add-prd"; readonly prdName?: string }
   | { readonly project: string; readonly featureName: string; readonly action: "add-slice"; readonly prdName?: string; readonly sliceTitle?: string }
+  | { readonly project: string; readonly featureName: string; readonly action: "scaffold" }
   | { readonly project: string; readonly featureName: string; readonly action: "complete-session" | "create-artifacts" | "status" };
 
 const PLAN_VALUE_FLAGS = [
@@ -137,7 +145,7 @@ const PLAN_VALUE_FLAGS = [
   "--prd-grill-answer-file",
 ] as const;
 
-const PLAN_BOOLEAN_FLAGS = ["--json", "--create-artifacts", "--complete-session"] as const;
+const PLAN_BOOLEAN_FLAGS = ["--json", "--create-artifacts", "--complete-session", "--scaffold"] as const;
 
 const PLAN_KNOWN_FLAGS = new Set<string>([...PLAN_VALUE_FLAGS, ...PLAN_BOOLEAN_FLAGS]);
 
@@ -147,6 +155,7 @@ function parsePlanArgs(args: readonly string[]): ParsedPlanArgs {
   const project = positional[0];
   requireValue(project, "project");
   const featureName = positional.slice(1).join(" ").trim() || readFlagValue(args, "--feature") || readFlagValue(args, "--title") || "unnamed feature";
+  if (args.includes("--scaffold")) return { project, featureName, action: "scaffold" };
   if (args.includes("--create-artifacts")) return { project, featureName, action: "create-artifacts" };
   if (args.includes("--complete-session")) return { project, featureName, action: "complete-session" };
   const oneShotPlan = readOneShotPlan(args);

@@ -6,6 +6,7 @@ import { repoRoot } from "../_helpers/wiki-subprocess";
 const REMOVED_FILES = [
   "src/wiki/project-views/backlog/commands.ts",
   "src/wiki/project-views/backlog-commands.ts",
+  "src/wiki/project-views/backlog.ts",
 ];
 
 const FORBIDDEN_BACKLOG_MUTATORS = [
@@ -21,8 +22,8 @@ describe("removed backlog mutation guard", () => {
   });
 
   test("backlog public facades expose readers, not mutation commands", () => {
+    expect(existsSync(join(repoRoot, "src", "wiki", "project-views", "backlog.ts"))).toBe(false);
     const facadeFiles = [
-      readFileSync(join(repoRoot, "src", "wiki", "project-views", "backlog.ts"), "utf8"),
       readFileSync(join(repoRoot, "src", "wiki", "project-views", "backlog", "index.ts"), "utf8"),
     ];
 

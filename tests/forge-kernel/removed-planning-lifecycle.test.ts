@@ -32,8 +32,12 @@ describe("removed feature/PRD planning lifecycle guard", () => {
     for (const file of REMOVED_FILES) expect(existsSync(join(repoRoot, file))).toBe(false);
   });
 
+  test("planning shim is removed", () => {
+    expect(existsSync(join(repoRoot, "src", "wiki", "project-views", "planning.ts"))).toBe(false);
+  });
+
   test("planning facade exposes parsers/helpers only, not spec mutators", () => {
-    const source = readFileSync(join(repoRoot, "src", "wiki", "project-views", "planning.ts"), "utf8");
+    const source = readFileSync(join(repoRoot, "src", "wiki", "project-views", "planning", "index.ts"), "utf8");
     for (const name of FORBIDDEN_EXPORTS) expect(source).not.toContain(name);
     expect(source).toContain("parsePrdArgs");
     expect(source).toContain("parseProjectAndName");

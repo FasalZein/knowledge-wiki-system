@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { collectClosureAttestation } from "../src/forge/core/closure-attestation";
-import type { GitTruth } from "../src/forge/core/git-truth";
+import type { GitTruth } from "../src/shared/git-truth";
 import { collectSliceOwnershipMap } from "../src/forge/core/ownership-map";
 
 function gitTruth(overrides: Partial<GitTruth> = {}): GitTruth {

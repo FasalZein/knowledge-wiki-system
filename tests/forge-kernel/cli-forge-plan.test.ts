@@ -314,4 +314,63 @@ describe("Forge plan", () => {
       args: ["demo", "feature"],
     });
   });
+
+  test("--scaffold creates empty-body artifacts without a planning session", () => {
+    const vault = tempDir("wiki-plan-scaffold-vault");
+    initVault(vault);
+
+    const result = runWiki(["forge", "plan", "demo", "test feature", "--scaffold", "--json"], { vault });
+
+    expect(result.exitCode).toBe(0);
+    const output = result.json();
+    expect(output.status).toBe("scaffolded");
+    expect(output.project).toBe("demo");
+    expect(output.featureName).toBe("test feature");
+    expect(output.paths).toHaveLength(3);
+    expect(output.paths[0].kind).toBe("feature");
+    expect(output.paths[1].kind).toBe("prd");
+    expect(output.paths[2].kind).toBe("slice");
+    expect(output.nextStep).toContain("--validate");
+
+    // Files exist
+    expect(existsSync(output.paths[0].absolutePath)).toBe(true);
+    expect(existsSync(output.paths[1].absolutePath)).toBe(true);
+    expect(existsSync(output.paths[2].absolutePath)).toBe(true);
+
+    // Feature file has correct frontmatter and empty sections
+    const featureDoc = matter(readFileSync(output.paths[0].absolutePath, "utf8"));
+    expect(featureDoc.data.written_by).toBe("wiki-cli");
+    expect(featureDoc.data.write_command).toBe("wiki forge plan --scaffold");
+    expect(featureDoc.data.type).toBe("forge-feature");
+    expect(featureDoc.data.feature_id).toBe("FEAT-001");
+    expect(featureDoc.content).toContain("## Outcome");
+    expect(featureDoc.content).toContain("## Non-goals");
+    expect(featureDoc.content).toContain("## Context");
+    expect(featureDoc.content).not.toContain("## User Outcome");
+
+    // PRD file has correct frontmatter and empty sections
+    const prdDoc = matter(readFileSync(output.paths[1].absolutePath, "utf8"));
+    expect(prdDoc.data.written_by).toBe("wiki-cli");
+    expect(prdDoc.data.write_command).toBe("wiki forge plan --scaffold");
+    expect(prdDoc.data.type).toBe("forge-prd");
+    expect(prdDoc.data.prd_id).toBe("PRD-001");
+    expect(prdDoc.data.parent_feature).toBe("FEAT-001");
+    expect(prdDoc.content).toContain("## Criteria");
+    expect(prdDoc.content).toContain("## Acceptance");
+
+    // Slice file has correct frontmatter and empty sections
+    const sliceDoc = matter(readFileSync(output.paths[2].absolutePath, "utf8"));
+    expect(sliceDoc.data.written_by).toBe("wiki-cli");
+    expect(sliceDoc.data.write_command).toBe("wiki forge plan --scaffold");
+    expect(sliceDoc.data.type).toBe("forge-slice");
+    expect(sliceDoc.data.task_id).toBe("DEMO-001");
+    expect(sliceDoc.data.parent_prd).toBe("PRD-001");
+    expect(sliceDoc.data.parent_feature).toBe("FEAT-001");
+    expect(sliceDoc.content).toContain("## Plan");
+    expect(sliceDoc.content).toContain("## Test plan");
+
+    // Vault lint passes
+    const lint = runWiki(["lint-vault", "--json"], { vault });
+    expect(lint.json<{ issues: string[] }>().issues.some((issue) => issue.includes("forge lifecycle record missing CLI write metadata"))).toBe(false);
+  });
 });

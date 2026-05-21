@@ -27,7 +27,6 @@ type ActiveProjectDocKind =
   | "session-handover";
 
 type LegacyProjectSpecKind =
-  | "legacy-backlog"
   | "spec-index"
   | "spec-features-index"
   | "spec-prds-index"
@@ -131,7 +130,6 @@ export function classifyActiveProjectDocPath(relPath: string): ActiveProjectDocK
 
 export function classifyLegacyProjectSpecPath(relPath: string): LegacyProjectSpecKind | null {
   const rel = relPath.replaceAll("\\", "/").replace(/^\.\//u, "");
-  if (rel === "backlog.md") return "legacy-backlog";
   if (rel === "specs/index.md") return "spec-index";
   if (rel === "specs/features/index.md") return "spec-features-index";
   if (rel === "specs/prds/index.md") return "spec-prds-index";

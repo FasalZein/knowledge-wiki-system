@@ -1,5 +1,6 @@
 import type { ForgeNextProjection } from "../../forge/workflow/status-projection";
 import type { HandoverStaleness } from "./handover/freshness";
+import { renderRequiredSkillsBlock } from "./handover/render";
 import type { HandoverRecord } from "./handover-types";
 
 export type PromptPacket = {
@@ -53,6 +54,8 @@ function renderPrompt(
     "Do not reconstruct the prior conversation. Read only the latest handover, current checkpoint/Forge truth, and explicitly referenced artifacts.",
     "Do not use legacy fallback. Do not patch generated projections to make workflow proceed.",
     "",
+    renderRequiredSkillsBlock(),
+    "",
     "Minimal refresh:",
     `- wiki checkpoint ${project} --repo <path> --base HEAD --json`,
     `- wiki forge next ${project} --repo <path> --json`,
@@ -67,6 +70,8 @@ function renderPrompt(
     handoverPromptLabel,
     handover?.copyPastePrompt || "None recorded.",
     ...(recoveryPrompt ? ["", "Current recovery prompt:", recoveryPrompt] : []),
+    "",
+    "When ending this session, run: wiki handover " + project,
   ].join("\n");
 }
 

@@ -3,7 +3,7 @@ import {
   classifyStateField,
   RECONCILER_WRITE_SCOPE_CONTRACTS,
   resolveStateContract,
-} from "../src/lib/state-contract";
+} from "../src/shared/contracts/state-contract";
 
 describe("state contract", () => {
   test("resolves project summary contract with authored, computed, and evidence fields", () => {

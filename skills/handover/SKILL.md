@@ -1,6 +1,6 @@
 ---
 name: handover
-description: Compact current work into a next-agent handover. Use when ending a session, transferring work, or preserving continuity.
+description: Compact current work into a next-agent handover. Use when ending a session, the user says handover, transferring work, or preserving continuity.
 argument-hint: "What will the next session be used for?"
 ---
 
@@ -31,6 +31,16 @@ For standalone use, save to `mktemp -t handover-XXXXXX.md`.
 - Forge truth commands: `wiki checkpoint`, `wiki forge next`, `wiki forge status`.
 - Ordered runbook commands for the next agent.
 - Skills the next session should load.
+- v2 command: `wiki handover <project> --repo <path> --json`
+
+## Required skills block
+
+The handover prompt must include:
+
+Required skills before changing files:
+- /wiki for vault memory, freshness, handover, and retrieval
+- /forge for tracked lifecycle, phase packets, evidence, review, and close
+- /handover when ending/transferring the session
 
 ## What to exclude
 

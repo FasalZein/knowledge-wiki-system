@@ -1,6 +1,6 @@
 ---
 name: wiki
-description: Second-brain vault memory for retrieval, freshness, research, and handovers. Use when orienting project memory, vault root, wiki, or knowledge context.
+description: Wiki vault memory — retrieval, freshness, research, handovers. Use when the user says wiki, asks about vault, project memory, or knowledge context.
 ---
 
 <skill_context>
@@ -54,6 +54,7 @@ Project research goes under `projects/<project>/research/`. Global research is o
 - Freshness/repair: `wiki checkpoint <project> --repo <path> --base <rev>`, `wiki maintain <project> --repo <path> --base <rev>`, `wiki doctor <project> --repo <path> --base <rev>`
 - Research/source: `wiki research file|ingest ... --project <project>` and `wiki source ingest --project <project> --topic <topic> ...`
 - Workflow truth from Forge: `wiki forge next <project> --repo <path>`, `wiki forge status <project> [slice-id] --repo <path>`
+- Do not write lifecycle markdown directly; use `wiki handover`, `wiki forge plan`, or `wiki forge next` commands.
 
 ## Phase packet contract
 
