@@ -1,5 +1,5 @@
-export { syncProtocol, auditProtocol, syncProtocolForProject } from "./protocol";
-export { obsidianCommand } from "./obsidian";
+export { syncProtocol, auditProtocol, syncProtocolForProject } from "./setup/index";
+export { obsidianCommand } from "./integrations/obsidian";
 export {
   scaffoldProject,
   onboardProject,
@@ -9,7 +9,7 @@ export {
   normalizeModule,
   pruneEmptyProjectDirs,
 } from "./project-setup";
-export { setupShell } from "./setup";
+export { setupShell } from "./setup/shell";
 export {
   SCAFFOLD_DIRS,
   DEFAULT_CODE_PATTERNS,

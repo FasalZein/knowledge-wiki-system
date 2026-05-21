@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { findProjectArg, gitChangedFiles, parseProjectRepoArgs, parseProjectRepoBaseArgs } from "../src/git-utils";
-import { isTestFile } from "../src/health/test-health";
+import { isTestFile } from "../src/health/test-health/index";
 import { cleanupTempPaths, runGit, tempDir } from "./test-helpers";
 
 afterEach(() => {

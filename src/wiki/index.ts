@@ -1,20 +1,20 @@
 import type { CommandHandler } from "../shared/contracts/command"; // desloppify:ignore *
 import { printHelp } from "../cli-shared";
-import { dependencyGraph } from "./project-views/dependency-graph";
-import { featureStatusCommand } from "./project-views/feature-status";
+import { dependencyGraph } from "./project-views/graph";
+import { featureStatusCommand } from "./project-views/status";
 import { updateIndex } from "./project-views/index-log";
 import { createLayerPage, lintVault, pruneGhostProjects, scaffoldLayer } from "./project-views/projection/layers";
-import { summaryProject } from "./project-views/summary";
+import { summaryProject } from "./project-views/projection/summary";
 import { checkpoint } from "../health/checkpoint/index";
-import { commitCheck, installGitHook } from "../health/commit-check";
+import { commitCheck, installGitHook } from "../health/sync/commit-check";
 import { dashboardProject } from "../health/doctor/dashboard";
 import { discoverProject, ingestDiff } from "../health/doctor/discover";
-import { doctorProject } from "../health/doctor";
+import { doctorProject } from "../health/doctor/index";
 import { driftCheck } from "../health/drift/index";
-import { lintRepo } from "../health/lint-repo";
+import { lintRepo } from "../health/lint/index";
 import { maintainProject } from "../health/maintain";
-import { refreshFromGit, refreshOnMerge, refreshProject } from "../health/refresh";
-import { syncProject } from "../health/sync";
+import { refreshFromGit, refreshOnMerge, refreshProject } from "../health/sync/refresh";
+import { syncProject } from "../health/sync/index";
 import { scaffoldProject, onboardProject, onboardPlan, createModule, normalizeModule, pruneEmptyProjectDirs, obsidianCommand, setupShell } from "./protocol";
 import { scaffoldResearch, researchStatus, ingestResearch, ingestSource, lintResearch, auditResearch, handoffResearch, bridgeResearch, migrateProjectResearch } from "./research";
 import { askProject, fileAnswer, fileResearch } from "./retrieval/answers";
