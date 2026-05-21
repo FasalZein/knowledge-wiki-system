@@ -34,6 +34,9 @@ export function writeAmendmentDocs(input: WriteAmendmentDocsInput): void {
     created_at: input.createdAt,
     updated: input.createdAt,
     status: "draft",
+    written_by: "wiki-cli",
+    write_intent: "forge-amend",
+    write_command: "wiki forge amend",
   };
 
   writeNormalizedPage(input.paths.indexPath, [

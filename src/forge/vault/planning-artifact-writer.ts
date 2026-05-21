@@ -27,6 +27,7 @@ export async function writePlanningArtifacts(input: WritePlanningArtifactsInput)
     created_at: input.now,
     updated: input.now,
     planning_session: input.session.sessionId,
+    ...forgeWriteMetadata("forge-plan"),
   }));
 
   const prdArtifacts: {
@@ -51,6 +52,7 @@ export async function writePlanningArtifacts(input: WritePlanningArtifactsInput)
       created_at: input.now,
       updated: input.now,
       planning_session: input.session.sessionId,
+      ...forgeWriteMetadata("forge-plan"),
     }));
 
     const sliceIds: string[] = [];
@@ -101,8 +103,17 @@ async function writePlannedSlice(input: PlannedSliceInput): Promise<void> {
     created_at: input.now,
     updated: input.now,
     status: "draft",
+    ...forgeWriteMetadata("forge-plan"),
   };
   writeNormalizedPage(paths.indexPath, renderSliceHubBody(input), orderForgeFrontmatter({ ...baseFrontmatter, review_policy: { required_approvals: 1 } }));
   writeNormalizedPage(paths.planPath, renderSlicePlanBody(input), orderForgeFrontmatter({ ...baseFrontmatter, type: "forge-slice-plan" }));
   writeNormalizedPage(paths.testPlanPath, renderSliceTestPlanBody(input), orderForgeFrontmatter({ ...baseFrontmatter, type: "forge-slice-test-plan" }));
+}
+
+function forgeWriteMetadata(writeIntent: string) {
+  return {
+    written_by: "wiki-cli",
+    write_intent: writeIntent,
+    write_command: "wiki plan",
+  };
 }

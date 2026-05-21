@@ -1,7 +1,7 @@
-import { readdirSync, rmSync, statSync } from "node:fs";
+import { readFileSync, readdirSync, rmSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { VAULT_ROOT } from "../../../constants";
-import { mkdirIfMissing, nowIso, orderFrontmatter, requireValue, writeNormalizedPage } from "../../../cli-shared";
+import { mkdirIfMissing, nowIso, orderFrontmatter, requireValue, safeMatter, writeNormalizedPage } from "../../../cli-shared";
 import { slugify } from "../planning";
 import { exists, readText } from "../../../lib/fs";
 import { printJson, printLine } from "../../../lib/cli-output";
@@ -182,6 +182,8 @@ export async function collectVaultLintResult() {
         const rel = `projects/${entry}/${file}`;
         const classification = classifyVaultFolderPath(rel);
         if (classification.kind === "generated-projection") generatedProjections.push({ path: rel, reason: classification.reason });
+        const missingMetadata = missingForgeWriteMetadata(join(projectDir, file));
+        if (missingMetadata.length > 0) issues.push(`${rel} forge lifecycle record missing CLI write metadata: ${missingMetadata.join(", ")}`);
       }
     }
     const dashboard = join(projectsDir, "_dashboard.md");
@@ -196,6 +198,15 @@ export async function collectVaultLintResult() {
   ghostProjects.sort((left, right) => left.path.localeCompare(right.path));
 
   return { root: VAULT_ROOT, issues, layers: { core: [...CORE_TOP_LEVEL_DIRS], custom: customLayers }, ghostProjects, generatedProjections };
+}
+
+function missingForgeWriteMetadata(path: string): string[] {
+  const rel = relative(VAULT_ROOT, path).replaceAll("\\", "/");
+  if (!/^projects\/[^/]+\/forge\/(?:features|prds|slices|evidence|handovers)\//u.test(rel)) return [];
+  const parsed = safeMatter(rel, readFileSync(path, "utf8"));
+  if (!parsed) return [];
+  if (!String(parsed.data.type ?? "").startsWith("forge-")) return [];
+  return ["written_by", "write_intent", "write_command"].filter((field) => !parsed.data[field]);
 }
 
 export async function pruneGhostProjects(args: string[]) {

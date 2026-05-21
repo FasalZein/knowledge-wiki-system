@@ -241,6 +241,8 @@ describe("Forge plan", () => {
     expect(existsSync(join(vault, "projects", "demo", "forge", "features", "FEAT-001-safer-deploy.md"))).toBe(true);
     expect(existsSync(join(vault, "projects", "demo", "forge", "prds", "PRD-001-deployment-safety-prd.md"))).toBe(true);
     expect(existsSync(join(vault, "projects", "demo", "forge", "slices", "DEMO-001", "index.md"))).toBe(true);
+    const lint = runWiki(["lint-vault", "--json"], { vault });
+    expect(lint.json<{ issues: string[] }>().issues.some((issue) => issue.includes("forge lifecycle record missing CLI write metadata"))).toBe(false);
   });
 
   test("top-level plan is safe to retry after artifacts are created", () => {

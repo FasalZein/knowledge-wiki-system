@@ -45,8 +45,15 @@ describe("Forge amend", () => {
     expect(amendmentHub.data.depends_on).toEqual(["DEMO-001"]);
     expect(amendmentHub.data.source_paths).toEqual(["src/payments.ts"]);
     expect(amendmentHub.content).toContain("Do not reopen or edit the closed slice");
+    expect(amendmentHub.data).toMatchObject({
+      written_by: "wiki-cli",
+      write_intent: "forge-amend",
+      write_command: "wiki forge amend",
+    });
     expect(readFileSync(join(vault, "projects", "demo", "forge", "slices", "DEMO-002", "plan.md"), "utf8")).toContain("Preserve the original close evidence");
     expect(readFileSync(join(vault, "projects", "demo", "forge", "slices", "DEMO-002", "test-plan.md"), "utf8")).toContain("Add regression coverage");
+    const lint = runWiki(["lint-vault", "--json"], { vault });
+    expect(lint.json<{ issues: string[] }>().issues.some((issue) => issue.includes("DEMO-002") && issue.includes("forge lifecycle record missing CLI write metadata"))).toBe(false);
   });
 
   test("can start a Forge amendment without moving an old backlog row", () => {
