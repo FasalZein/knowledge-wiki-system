@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
+import { readOneShotPlan, type OneShotPrd } from "./one-shot-plan";
 import { requireValue } from "../../cli-shared";
 import { printJson, printLine } from "../../lib/cli-output";
-import { buildPhaseSkillPacket, renderPhaseSkillPacket, type PhaseSkillPacket } from "./phase-skill-packet";
+import { renderPlanBlocked, renderPlanMutation } from "./plan-rendering";
 import {
   addPlanningPrd,
   addPlanningSlice,
@@ -10,14 +11,40 @@ import {
   evaluatePlanningSessionGate,
   readPlanningSession,
   recordPlanningAnswer,
-  type PlanningSession,
-  type PlanningSessionGate,
   type PlanningSkill,
 } from "../vault/planning-session-store";
 
 export async function forgePlanCommand(args: string[]): Promise<void> {
   const json = args.includes("--json");
   const parsed = parsePlanArgs(args);
+  if (parsed.action === "one-shot") {
+    const existingSession = await readPlanningSession(parsed.project, parsed.featureName);
+    if (existingSession?.status === "artifacts-created" && existingSession.artifacts) {
+      if (json) printJson({ status: "created", session: existingSession, artifacts: existingSession.artifacts });
+      else printLine(`created ${existingSession.artifacts.featureId} with ${existingSession.artifacts.prds.length} PRD(s)`);
+      return;
+    }
+    const session = await recordPlanningAnswer({
+      project: parsed.project,
+      featureName: parsed.featureName,
+      skill: "plan",
+      answerId: "plan",
+      response: parsed.response,
+    });
+    for (const prd of parsed.prds) {
+      await addPlanningPrd({ project: parsed.project, featureName: parsed.featureName, prdName: prd.name });
+      for (const sliceTitle of prd.slices) await addPlanningSlice({ project: parsed.project, featureName: parsed.featureName, prdName: prd.name, sliceTitle });
+    }
+    const completed = await completePlanningSession({ project: parsed.project, featureName: parsed.featureName });
+    if (completed.gate.status === "blocked") {
+      renderPlanBlocked(parsed.project, parsed.featureName, session, completed.gate, json);
+      throw Object.assign(new Error(`planning session incomplete: ${completed.gate.missing.join(", ")}`), { exitCode: 1 });
+    }
+    const result = await createPlanningArtifacts({ project: parsed.project, featureName: parsed.featureName });
+    if (json) printJson({ status: "created", session: result.session, artifacts: result.artifacts });
+    else printLine(`created ${result.artifacts.featureId} with ${result.artifacts.prds.length} PRD(s)`);
+    return;
+  }
   if (parsed.action === "answer") {
     requireValue(parsed.skill, "--skill");
     requireValue(parsed.answerId, "--answer");
@@ -74,19 +101,14 @@ export async function forgePlanCommand(args: string[]): Promise<void> {
   throw Object.assign(new Error("planning session required before PRD and slice creation"), { exitCode: 1 });
 }
 
-type PlanAction = "status" | "answer" | "add-prd" | "add-slice" | "complete-session" | "create-artifacts";
+type PlanAction = "status" | "answer" | "add-prd" | "add-slice" | "complete-session" | "create-artifacts" | "one-shot";
 
-type ParsedPlanArgs = {
-  readonly project: string;
-  readonly featureName: string;
-  readonly action: PlanAction;
-  readonly skill?: PlanningSkill;
-  readonly answerId?: string;
-  readonly response?: string;
-  readonly recommendation?: string;
-  readonly prdName?: string;
-  readonly sliceTitle?: string;
-};
+type ParsedPlanArgs =
+  | { readonly project: string; readonly featureName: string; readonly action: "one-shot"; readonly response: string; readonly prds: readonly OneShotPrd[] }
+  | { readonly project: string; readonly featureName: string; readonly action: "answer"; readonly skill?: PlanningSkill; readonly answerId?: string; readonly response?: string; readonly recommendation?: string; readonly prdName?: string }
+  | { readonly project: string; readonly featureName: string; readonly action: "add-prd"; readonly prdName?: string }
+  | { readonly project: string; readonly featureName: string; readonly action: "add-slice"; readonly prdName?: string; readonly sliceTitle?: string }
+  | { readonly project: string; readonly featureName: string; readonly action: "complete-session" | "create-artifacts" | "status" };
 
 const PLAN_VALUE_FLAGS = [
   "--agent",
@@ -98,6 +120,7 @@ const PLAN_VALUE_FLAGS = [
   "--answer",
   "--plan-answer",
   "--plan-answer-file",
+  "--file",
   "--response",
   "--response-file",
   "--skill",
@@ -118,31 +141,6 @@ const PLAN_BOOLEAN_FLAGS = ["--json", "--create-artifacts", "--complete-session"
 
 const PLAN_KNOWN_FLAGS = new Set<string>([...PLAN_VALUE_FLAGS, ...PLAN_BOOLEAN_FLAGS]);
 
-type PlanningSessionRequiredPacket = {
-  readonly status: "blocked";
-  readonly project: string;
-  readonly featureName: string;
-  readonly gate: "planning-session-required";
-  readonly canCreatePrd: false;
-  readonly canCreateSlices: false;
-  readonly requiredSequence: readonly ["plan", "prd-candidate", "slice-breakdown"];
-  readonly requiredSkills: readonly ["forge", "grill-with-docs", "write-a-prd", "prd-to-slices"];
-  readonly supportsMultiplePrds: true;
-  readonly phasePacket: PhaseSkillPacket;
-  readonly missing: readonly string[];
-  readonly session: PlanningSession | null;
-  readonly nextQuestion: {
-    readonly id: "plan-scope-boundary";
-    readonly skill: "plan";
-    readonly question: string;
-    readonly recommendation: string;
-  };
-  readonly recovery: readonly {
-    readonly command: string;
-    readonly description: string;
-  }[];
-};
-
 function parsePlanArgs(args: readonly string[]): ParsedPlanArgs {
   validateKnownPlanFlags(args);
   const positional = readPositionalArgs(args, PLAN_VALUE_FLAGS);
@@ -151,6 +149,8 @@ function parsePlanArgs(args: readonly string[]): ParsedPlanArgs {
   const featureName = positional.slice(1).join(" ").trim() || readFlagValue(args, "--feature") || readFlagValue(args, "--title") || "unnamed feature";
   if (args.includes("--create-artifacts")) return { project, featureName, action: "create-artifacts" };
   if (args.includes("--complete-session")) return { project, featureName, action: "complete-session" };
+  const oneShotPlan = readOneShotPlan(args);
+  if (oneShotPlan) return { project, featureName, action: "one-shot", response: oneShotPlan.response, prds: oneShotPlan.prds };
   const convenienceAnswer = readConvenienceAnswer(args);
   if (convenienceAnswer) {
     return {
@@ -235,66 +235,6 @@ function readFlagOrFile(args: readonly string[], valueFlag: string, fileFlag: st
   }
   if (filePath !== undefined) return readFileSync(filePath, "utf8");
   return inline;
-}
-
-function buildPlanningSessionRequiredPacket(project: string, featureName: string, session: PlanningSession | null, gate: PlanningSessionGate): PlanningSessionRequiredPacket {
-  return {
-    status: "blocked",
-    project,
-    featureName,
-    gate: "planning-session-required",
-    canCreatePrd: false,
-    canCreateSlices: false,
-    requiredSequence: ["plan", "prd-candidate", "slice-breakdown"],
-    requiredSkills: ["forge", "grill-with-docs", "write-a-prd", "prd-to-slices"],
-    supportsMultiplePrds: true,
-    phasePacket: buildPhaseSkillPacket("plan", { project, featureName }),
-    missing: gate.missing,
-    session,
-    nextQuestion: {
-      id: "plan-scope-boundary",
-      skill: "plan",
-      question: "What precise user-visible outcome should the first PRD under this feature deliver, and what is explicitly out of scope?",
-      recommendation: "Answer once with the user-visible outcome, non-goals, context/decisions, PRD acceptance criteria, and initial slice breakdown; Forge will fan that plan into wiki/Forge artifacts.",
-    },
-    recovery: [
-      {
-        command: `wiki forge plan ${project} ${JSON.stringify(featureName)} --plan-answer-file <path>`,
-        description: "Record one plan packet covering outcome, non-goals, context/decisions, PRD criteria, and slice breakdown.",
-      },
-      {
-        command: `wiki forge plan ${project} ${JSON.stringify(featureName)} --prd <name> --slice <title>`,
-        description: "Add PRD and slice candidates from the same plan packet; repeat --slice for thin tracer bullets.",
-      },
-      {
-        command: `wiki forge plan ${project} ${JSON.stringify(featureName)} --complete-session && wiki forge plan ${project} ${JSON.stringify(featureName)} --create-artifacts`,
-        description: "Complete and create artifacts after the one Plan packet has PRD and slice candidates.",
-      },
-    ],
-  };
-}
-
-function renderPlanBlocked(project: string, featureName: string, session: PlanningSession | null, gate: PlanningSessionGate, json: boolean): void {
-  const packet = buildPlanningSessionRequiredPacket(project, featureName, session, gate);
-  if (json) printJson(packet);
-  else renderPlanningSessionRequiredPacket(packet);
-}
-
-function renderPlanningSessionRequiredPacket(packet: PlanningSessionRequiredPacket): void {
-  printLine(`forge plan for ${packet.project}: blocked`);
-  printLine("gate: planning-session-required");
-  printLine(`feature: ${packet.featureName}`);
-  printLine(`missing: ${packet.missing.join(", ") || "none"}`);
-  printLine(`next question: ${packet.nextQuestion.question}`);
-  printLine(`recommendation: ${packet.nextQuestion.recommendation}`);
-  printLine(`required sequence: ${packet.requiredSequence.join(" -> ")}`);
-  printLine("");
-  printLine(renderPhaseSkillPacket(packet.phasePacket));
-}
-
-function renderPlanMutation(payload: { readonly status: "recorded" | "ready-for-artifacts" | "artifacts-created"; readonly session: PlanningSession }, json: boolean): void {
-  if (json) printJson(payload);
-  else printLine(`planning session ${payload.status}: ${payload.session.featureName}`);
 }
 
 function readPositionalArgs(args: readonly string[], valueFlags: readonly string[]): readonly string[] {

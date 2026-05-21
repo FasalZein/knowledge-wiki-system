@@ -53,6 +53,7 @@ describe("command surface registry", () => {
       "forge:run",
       "forge:status",
       "next",
+      "plan",
     ]);
   });
 

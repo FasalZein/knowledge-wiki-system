@@ -47,6 +47,7 @@ export const WIKI_COMMANDS: Record<string, CommandHandler> = {
   "agent-handover": (args) => handoverCommand(args),
   note: (args) => noteCommand(args),
   next: (args) => forgeNextCommand(args),
+  plan: (args) => forgePlanCommand(args),
   "acknowledge-impact": (args) => acknowledgeImpact(args),
   "export-prompt": (args) => exportPromptCommand(args),
   resume: (args) => resumeCommand(args),
@@ -128,6 +129,7 @@ export function resolveWikiCommand(rawArgs: string[]) {
   if (command === "handover" || command === "agent-handover") return { command: "handover", args: rest };
   if (command === "resume") return { command: "resume", args: rest };
   if (command === "next") return { command: "next", args: rest };
+  if (command === "plan") return { command: "plan", args: rest };
   if (command === "export-prompt") return { command: "export-prompt", args: rest };
   if (command === "note") return { command: "note", args: rest };
   if (command === "log") return { command: "log", args: rest };

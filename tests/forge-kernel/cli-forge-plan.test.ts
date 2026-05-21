@@ -225,6 +225,40 @@ describe("Forge plan", () => {
     expect(complete.json()).toMatchObject({ status: "ready-for-artifacts" });
   });
 
+  test("top-level plan accepts one file and creates artifacts without flag choreography", () => {
+    const vault = tempDir("wiki-plan-v2-artifacts-vault");
+    initVault(vault);
+    const answerPath = join(vault, "plan-answer.md");
+    writeFileSync(answerPath, `# Safer Deploy\n\n## Outcome\nRuntime contract owns the gate.\n\n## PRD: Deployment safety PRD\n\n### Acceptance Criteria\n- Unsafe deploys are blocked.\n\n## Slices\n- Block unsafe deploy until checks pass\n`, "utf8");
+
+    const result = runWiki(["plan", "demo", "safer deploy", "--file", answerPath, "--json"], { vault });
+
+    expect(result.exitCode).toBe(0);
+    expect(result.json()).toMatchObject({
+      status: "created",
+      artifacts: { featureId: "FEAT-001", prds: [{ prdId: "PRD-001", name: "Deployment safety PRD", slices: ["DEMO-001"] }] },
+    });
+    expect(existsSync(join(vault, "projects", "demo", "forge", "features", "FEAT-001-safer-deploy.md"))).toBe(true);
+    expect(existsSync(join(vault, "projects", "demo", "forge", "prds", "PRD-001-deployment-safety-prd.md"))).toBe(true);
+    expect(existsSync(join(vault, "projects", "demo", "forge", "slices", "DEMO-001", "index.md"))).toBe(true);
+  });
+
+  test("top-level plan is safe to retry after artifacts are created", () => {
+    const vault = tempDir("wiki-plan-v2-idempotent-vault");
+    initVault(vault);
+    const answerPath = join(vault, "plan-answer.md");
+    writeFileSync(answerPath, `# Safer Deploy\n\n## PRD: Deployment safety PRD\n\n## Slices\n- Block unsafe deploy until checks pass\n`, "utf8");
+
+    expect(runWiki(["plan", "demo", "safer deploy", "--file", answerPath, "--json"], { vault }).exitCode).toBe(0);
+    const retry = runWiki(["plan", "demo", "safer deploy", "--file", answerPath, "--json"], { vault });
+
+    expect(retry.exitCode).toBe(0);
+    expect(retry.json()).toMatchObject({ status: "created", artifacts: { featureId: "FEAT-001" } });
+    expect(existsSync(join(vault, "projects", "demo", "forge", "features", "FEAT-002-safer-deploy.md"))).toBe(false);
+    expect(existsSync(join(vault, "projects", "demo", "forge", "prds", "PRD-002-deployment-safety-prd.md"))).toBe(false);
+    expect(existsSync(join(vault, "projects", "demo", "forge", "slices", "DEMO-002", "index.md"))).toBe(false);
+  });
+
   test("creates feature PRD and slices after the one Plan answer is complete", () => {
     const vault = tempDir("wiki-plan-artifacts-vault");
     initVault(vault);
