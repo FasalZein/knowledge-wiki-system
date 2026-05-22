@@ -3,9 +3,10 @@ name: prd-to-slices
 description: Break PRDs into tracer-bullet Forge slices. Use when converting plans, specs, or PRDs into implementation slices.
 when_to_use: >
   Triggered by: slices, break into slices, slice breakdown, tracer bullet,
-  implementation slices, PRD to slices, split into tasks, decompose feature,
-  vertical slices, thin slices. Also trigger when the user wants to break
-  a PRD or plan into implementable slices.
+  implementation slices, PRD to slices, split PRD, split into tasks,
+  decompose feature, decompose, vertical slices, thin slices, breakdown.
+  Also trigger when the user wants to break a PRD or plan into
+  implementable slices.
 ---
 
 <skill_context>
@@ -22,12 +23,9 @@ when_to_use: >
 
 ## Wiki/Forge session context
 
-For wiki-forge projects:
-
-- Resolve the vault through `KNOWLEDGE_VAULT_ROOT`; if unset, run `wiki config --effective --repo <path>` or `wiki init <project> --repo <path>`.
-- Do not create durable project memory markdown inside the code repo unless the repo itself is the configured vault.
-- Forge-tracked use: obey the active Forge phase packet, its required skills, artifact owner, allowed writes, and next command.
-- Standalone use: this skill can run without Forge; when durable memory is needed, route it through Wiki under `${KNOWLEDGE_VAULT_ROOT}/projects/<project>/`.
+Resolve vault via `KNOWLEDGE_VAULT_ROOT` or `wiki config --effective --repo <path>`. Do not create durable project memory markdown inside the code repo unless the repo itself is the configured vault.
+Forge-tracked use: obey the active Forge phase packet, its required skills, artifact owner, and allowed writes.
+Standalone use: route durable memory through Wiki under `${KNOWLEDGE_VAULT_ROOT}/projects/<project>/`.
 
 # PRD to Slices
 

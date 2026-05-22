@@ -141,7 +141,7 @@ describe("buildEvidenceExcerpt", () => {
     const note = makeNote("projects/demo/page.md", longLine);
     const result = makeQmdResult("");
     const excerpt = buildEvidenceExcerpt(note, result, "authentication token");
-    expect(excerpt.text.length).toBeLessThanOrEqual(223); // 220 + "..."
+    expect(excerpt.text.length).toBeLessThanOrEqual(503); // 500 + "..."
   });
 });
 

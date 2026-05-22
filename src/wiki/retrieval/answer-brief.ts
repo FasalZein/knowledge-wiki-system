@@ -59,15 +59,15 @@ export async function buildAnswerBrief(options: AskOptions): Promise<AnswerBrief
 async function resolveRetrieval(mode: string, query: string, project: string, maxCandidates: number): Promise<QmdResult[]> {
   const strategy = resolveAnswerRetrievalStrategy(mode);
   if (strategy === "sdk-expand") {
-    return searchKnowledgeExpandedSdk(query, { maxResults: maxCandidates, cacheKeyPrefix: `answer:${project}:expand` });
+    return searchKnowledgeExpandedSdk(query, { maxResults: maxCandidates, cacheKeyPrefix: `answer:${project}:expand`, rerank: true });
   }
   if (strategy === "sdk-bm25") {
     return searchKnowledgeLexicalSdk(query, { maxResults: maxCandidates, cacheKeyPrefix: `answer:${project}:bm25` });
   }
   if (strategy === "sdk-structured") {
-    return searchKnowledgeStructuredSdk(query, { maxResults: maxCandidates, cacheKeyPrefix: `answer:${project}:sdk-structured` });
+    return searchKnowledgeStructuredSdk(query, { maxResults: maxCandidates, cacheKeyPrefix: `answer:${project}:sdk-structured`, rerank: true });
   }
-  return searchKnowledgeStructuredSdk(query, { maxResults: maxCandidates, cacheKeyPrefix: `answer:${project}:sdk-hybrid` });
+  return searchKnowledgeStructuredSdk(query, { maxResults: maxCandidates, cacheKeyPrefix: `answer:${project}:sdk-hybrid`, rerank: true });
 }
 
 function buildProjectAwareQuery(project: string, question: string) {

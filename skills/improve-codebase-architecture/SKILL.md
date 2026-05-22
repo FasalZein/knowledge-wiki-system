@@ -4,8 +4,9 @@ description: Find deepening refactors that improve leverage, locality, and tests
 when_to_use: >
   Triggered by: architecture, refactor, coupling, modules, seams, leverage,
   code organization, dead code, improve architecture, restructure, DDD,
-  domain-driven. Also trigger when the user wants to improve code structure
-  or find high-leverage refactoring opportunities.
+  domain-driven, structure, codebase review, improvement, tech debt.
+  Also trigger when the user wants to improve code structure or find
+  high-leverage refactoring opportunities.
 ---
 
 <skill_context>
@@ -22,12 +23,9 @@ when_to_use: >
 
 ## Wiki/Forge session context
 
-For wiki-forge projects:
-
-- Resolve the vault through `KNOWLEDGE_VAULT_ROOT`; if unset, run `wiki config --effective --repo <path>` or `wiki init <project> --repo <path>`.
-- Do not create durable project memory markdown inside the code repo unless the repo itself is the configured vault.
-- Forge-tracked use: obey the active Forge phase packet, its required skills, artifact owner, allowed writes, and next command.
-- Standalone use: this skill can run without Forge; when durable memory is needed, route it through Wiki under `${KNOWLEDGE_VAULT_ROOT}/projects/<project>/`.
+Resolve vault via `KNOWLEDGE_VAULT_ROOT` or `wiki config --effective --repo <path>`. Do not create durable project memory markdown inside the code repo unless the repo itself is the configured vault.
+Forge-tracked use: obey the active Forge phase packet, its required skills, artifact owner, and allowed writes.
+Standalone use: route durable memory through Wiki under `${KNOWLEDGE_VAULT_ROOT}/projects/<project>/`.
 
 # Improve Codebase Architecture
 

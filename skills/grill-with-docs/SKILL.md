@@ -2,10 +2,11 @@
 name: grill-with-docs
 description: Stress-test plans against domain language and ADRs. Use when sharpening terminology, validating plans, or recording architecture decisions.
 when_to_use: >
-  Triggered by: grill, ADR, domain language, terminology, architecture
-  decision, stress-test plan, challenge plan, validate plan, glossary,
-  context map. Also trigger when the user wants to validate naming,
-  challenge a design decision, or record an ADR.
+  Triggered by: grill, challenge, terminology, domain language, ADR,
+  architecture decision, stress-test plan, challenge plan, validate plan,
+  glossary, context map, context resolution, decisions. Also trigger when
+  the user wants to validate naming, challenge a design decision, or
+  record an ADR.
 ---
 
 <skill_context>
@@ -22,12 +23,9 @@ when_to_use: >
 
 ## Wiki/Forge session context
 
-For wiki-forge projects:
-
-- Resolve the vault through `KNOWLEDGE_VAULT_ROOT`; if unset, run `wiki config --effective --repo <path>` or `wiki init <project> --repo <path>`.
-- Do not create durable project memory markdown inside the code repo unless the repo itself is the configured vault.
-- Forge-tracked use: obey the active Forge phase packet, its required skills, artifact owner, allowed writes, and next command.
-- Standalone use: this skill can run without Forge; when durable memory is needed, route it through Wiki under `${KNOWLEDGE_VAULT_ROOT}/projects/<project>/`.
+Resolve vault via `KNOWLEDGE_VAULT_ROOT` or `wiki config --effective --repo <path>`. Do not create durable project memory markdown inside the code repo unless the repo itself is the configured vault.
+Forge-tracked use: obey the active Forge phase packet, its required skills, artifact owner, and allowed writes.
+Standalone use: route durable memory through Wiki under `${KNOWLEDGE_VAULT_ROOT}/projects/<project>/`.
 
 <what-to-do>
 
@@ -69,7 +67,7 @@ Use [CONTEXT-FORMAT.md](./CONTEXT-FORMAT.md) and [ADR-FORMAT.md](./ADR-FORMAT.md
 
 ## Phase: plan (step 1 of 3)
 
-This skill is loaded first during the **plan** phase.
+This skill is loaded first during the **plan** phase. Grilling is MANDATORY before PRD creation.
 
 Resolve domain language, challenge vague terms against the glossary, probe edge cases, and record decisions (CONTEXT.md updates, ADRs). Every term used in the PRD must survive grilling here.
 

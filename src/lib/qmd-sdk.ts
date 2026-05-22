@@ -10,7 +10,7 @@ const HOMEBREW_SQLITE_PATHS = [
   "/opt/homebrew/opt/sqlite/lib/libsqlite3.dylib", // Apple Silicon
   "/usr/local/opt/sqlite/lib/libsqlite3.dylib",    // Intel
 ];
-const QMD_SDK_CACHE_VERSION = "2";
+const QMD_SDK_CACHE_VERSION = "3";
 
 let storePromise: Promise<QMDStore> | null = null;
 
@@ -35,9 +35,9 @@ export async function searchKnowledgeLexicalSdk(query: string, options?: { maxRe
   return normalized;
 }
 
-export async function searchKnowledgeHybridSdk(query: string, options?: { intent?: string; maxResults?: number; cacheKeyPrefix?: string; }) {
+export async function searchKnowledgeHybridSdk(query: string, options?: { intent?: string; maxResults?: number; cacheKeyPrefix?: string; rerank?: boolean }) {
   const cachePrefix = options?.cacheKeyPrefix ?? "sdk-hybrid";
-  const cacheKey = `${cachePrefix}:${query}:${options?.maxResults ?? "default"}`;
+  const cacheKey = `${cachePrefix}:${query}:${options?.maxResults ?? "default"}:${options?.rerank ?? "default"}`;
   const fingerprint = fileFingerprint(QMD_INDEX_PATH);
   const cached = await readCache<CachedSdkResults>("qmd-sdk-json", cacheKey, QMD_SDK_CACHE_VERSION, fingerprint);
   if (cached) return cached.results;
@@ -46,7 +46,7 @@ export async function searchKnowledgeHybridSdk(query: string, options?: { intent
   const queries = buildPreExpandedQueries(query);
   const results = await store.search({
     queries,
-    rerank: false,
+    rerank: options?.rerank ?? false,
     collection: "knowledge",
     limit: options?.maxResults ?? 10,
   });
@@ -191,10 +191,20 @@ function buildSnippet(body: string, query: string) {
   const lowered = query.toLowerCase();
   const tokens = query.toLowerCase().split(/\s+/u).filter((token) => token.length >= 3);
   const lines = body.replace(/\r\n/g, "\n").split("\n");
-  const match = lines.find((line) => {
+  const matches: string[] = [];
+  for (const line of lines) {
     const normalized = line.toLowerCase();
-    return normalized.includes(lowered) || tokens.some((token) => normalized.includes(token));
-  });
-  const text = (match ?? lines.find((line) => line.trim()) ?? body).replace(/\s+/g, " ").trim();
-  return `@@ -1,1 @@\n${text.slice(0, 220)}`;
+    if (normalized.includes(lowered) || tokens.some((token) => normalized.includes(token))) {
+      matches.push(line);
+      if (matches.length >= 3) break;
+    }
+  }
+  if (!matches.length) {
+    const firstNonEmpty = lines.find((line) => line.trim());
+    if (firstNonEmpty) matches.push(firstNonEmpty);
+  }
+  if (!matches.length) matches.push(body);
+  const text = matches.map((line) => line.replace(/\s+/g, " ").trim()).filter(Boolean).join("\n");
+  const count = text.split("\n").length;
+  return `@@ -1,${count} @@\n${text.slice(0, 500)}`;
 }

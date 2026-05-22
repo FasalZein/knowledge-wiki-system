@@ -64,24 +64,27 @@ export function buildEvidenceExcerpt(note: NoteInfo | null, result: QmdResult, q
   const raw = note.content ?? "";
   const lines = raw.replace(/\r\n/g, "\n").split("\n");
   const tokens = extractQueryTokens(question, note.vaultPath);
-  let bestLine: { lineNumber: number; score: number; text: string } | null = null;
+  const scoredLines: Array<{ lineNumber: number; score: number; text: string }> = [];
 
   for (const [index, line] of lines.entries()) {
     const score = scoreLineForTokens(line, tokens);
     if (score === 0) continue;
     const text = line.trim();
     if (!text) continue;
-    if (!bestLine || score > bestLine.score) {
-      bestLine = { lineNumber: index + 1, score, text };
-    }
+    scoredLines.push({ lineNumber: index + 1, score, text });
   }
 
-  if (!bestLine) {
+  if (!scoredLines.length) {
     return { text: cleanSnippet(result.snippet), lineNumber: null, score: 0 };
   }
 
+  scoredLines.sort((a, b) => b.score - a.score);
+  const topLines = scoredLines.slice(0, 3);
+  const bestLine = topLines[0];
+  const combinedText = topLines.map((l) => l.text.replace(/\s+/g, " ").trim()).filter(Boolean).join("\n");
+
   return {
-    text: truncate(bestLine.text.replace(/\s+/g, " ").trim(), 220),
+    text: truncate(combinedText, 500),
     lineNumber: bestLine.lineNumber,
     score: bestLine.score,
   };
@@ -194,7 +197,7 @@ function cleanSnippet(snippet: string) {
     return "Relevant context retrieved by qmd.";
   }
 
-  return truncate(lines.join(" ").replace(/\s+/g, " "), 220);
+  return truncate(lines.join(" ").replace(/\s+/g, " "), 500);
 }
 
 function truncate(value: string, maxLength: number) {

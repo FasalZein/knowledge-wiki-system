@@ -2,29 +2,20 @@ import { buildLexicalSearchQuery, buildStructuredHybridQuery, type RetrievalMode
 import { getQmdStore, sdkHybridAvailable, searchKnowledgeExpandedSdk, searchKnowledgeHybridSdk, searchKnowledgeLexicalSdk, searchKnowledgeStructuredSdk } from "../../lib/qmd-sdk";
 import { QMD_INDEX_PATH } from "../../constants";
 import { embedKnowledgeIndex, refreshKnowledgeIndex } from "./qmd-freshness";
-import { printError, printJson, printLine } from "../../lib/cli-output";
+import { printJson, printLine } from "../../lib/cli-output";
 
 export async function searchVault(args: string[]) {
   const hybrid = args[0] === "--hybrid";
-  if (hybrid) printError("warning: 'wiki search --hybrid' overlaps with 'wiki query'. Prefer 'wiki query' for hybrid retrieval.");
-  const query = (hybrid ? args.slice(1) : args).join(" ").trim();
+  if (hybrid) {
+    return queryVault(args.slice(1));
+  }
+  const query = args.join(" ").trim();
   if (!query) {
     throw new Error("missing query");
   }
 
   await refreshKnowledgeIndex();
-  const mode = resolveSearchRetrievalMode({ hybrid, sdkHybridAvailable: await sdkHybridAvailable() });
-  if (mode === "sdk-bm25") {
-    const results = await searchKnowledgeLexicalSdk(query);
-    printLine(renderQueryResults(results));
-    return;
-  }
-  if (mode === "sdk-hybrid") {
-    const results = await searchKnowledgeHybridSdk(query);
-    printLine(renderQueryResults(results));
-    return;
-  }
-  const results = await searchKnowledgeStructuredSdk(buildStructuredHybridQuery(query), { cacheKeyPrefix: "search:sdk-structured" });
+  const results = await searchKnowledgeLexicalSdk(query);
   printLine(renderQueryResults(results));
 }
 
