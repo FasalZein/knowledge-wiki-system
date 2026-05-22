@@ -2,7 +2,7 @@ import { buildLexicalSearchQuery, buildStructuredHybridQuery, type RetrievalMode
 import { getQmdStore, sdkHybridAvailable, searchKnowledgeExpandedSdk, searchKnowledgeHybridSdk, searchKnowledgeLexicalSdk, searchKnowledgeStructuredSdk } from "../../lib/qmd-sdk";
 import { QMD_INDEX_PATH } from "../../constants";
 import { embedKnowledgeIndex, refreshKnowledgeIndex } from "./qmd-freshness";
-import { printJson, printLine } from "../../lib/cli-output";
+import { printError, printJson, printLine } from "../../lib/cli-output";
 
 export async function searchVault(args: string[]) {
   const hybrid = args[0] === "--hybrid";
@@ -11,7 +11,7 @@ export async function searchVault(args: string[]) {
   }
   const query = args.join(" ").trim();
   if (!query) {
-    throw new Error("missing query");
+    throw new Error("missing query: provide search terms, e.g. 'wiki search forge lifecycle'");
   }
 
   await refreshKnowledgeIndex();
@@ -24,9 +24,9 @@ export async function queryVault(args: string[]) {
   const useBm25 = args.includes("--bm25");
   const query = args.filter((a) => a !== "--expand" && a !== "--bm25").join(" ").trim();
   if (!query) {
-    throw new Error("missing query");
+    throw new Error("missing query: provide search terms, e.g. 'wiki query --expand phase packet routing'");
   }
-  process.stderr.write("note: 'wiki query' returns raw hits across the vault. For a project-scoped answer brief with sources, use 'wiki ask <project> <question>'.\n");
+  printError("note: 'wiki query' returns raw hits across the vault. For a project-scoped answer brief with sources, use 'wiki ask <project> <question>'.");
 
   await refreshKnowledgeIndex();
   const mode = resolveRetrievalMode(query, { expand, bm25: useBm25, sdkHybridAvailable: await sdkHybridAvailable() });

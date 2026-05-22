@@ -5,6 +5,7 @@ import { printJson, printLine } from "../../lib/cli-output";
 import { renderPlanBlocked, renderPlanMutation } from "./plan-rendering";
 import { scaffoldPlanningArtifacts } from "../vault/scaffold-planning-artifacts";
 import { validatePlanningArtifacts } from "../vault/validate-planning-artifacts";
+import { readFlagValue, readPositionalArgs } from "./arg-utils";
 import {
   addPlanningPrd,
   addPlanningSlice,
@@ -258,21 +259,3 @@ function readFlagOrFile(args: readonly string[], valueFlag: string, fileFlag: st
   return inline;
 }
 
-function readPositionalArgs(args: readonly string[], valueFlags: readonly string[]): readonly string[] {
-  const valueFlagSet = new Set(valueFlags);
-  const positional: string[] = [];
-  for (let index = 0; index < args.length; index += 1) {
-    const arg = args[index];
-    if (arg.startsWith("--")) {
-      if (valueFlagSet.has(arg)) index += 1;
-      continue;
-    }
-    positional.push(arg);
-  }
-  return positional;
-}
-
-function readFlagValue(args: readonly string[], flag: string): string | undefined {
-  const index = args.indexOf(flag);
-  return index >= 0 ? args[index + 1] : undefined;
-}

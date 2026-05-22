@@ -65,6 +65,9 @@ export async function forgeCloseCommand(args: string[]): Promise<void> {
   if (json) printJson(result);
   else printLine(result.status === "accepted" ? `closed ${sliceId}` : `rejected ${result.rejection.code}`);
   if (result.status === "rejected") throw Object.assign(new Error(result.rejection.reason), { exitCode: 1 });
+  if (result.status === "accepted" && !json) {
+    printLine(`vault may need refresh — consider \`wiki checkpoint ${project}\``);
+  }
 }
 
 export async function forgeRunCommand(args: string[]): Promise<void> {
@@ -85,6 +88,10 @@ export async function forgeRunCommand(args: string[]): Promise<void> {
     if (json) printJson(result);
     else printLine(result.status === "accepted" ? `closed ${projection.activeSliceId}` : `rejected ${result.rejection.code}`);
     if (result.status === "rejected") throw Object.assign(new Error(result.rejection.reason), { exitCode: 1 });
+    if (!json) {
+      const nextProjection = await loadForgeProjectProjection(project);
+      printLine(renderForgeNextText(nextProjection));
+    }
     return;
   }
   if (projection.status === "ready") {

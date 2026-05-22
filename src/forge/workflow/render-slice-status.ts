@@ -7,6 +7,7 @@ export function renderForgeSliceStatusText(status: Awaited<ReturnType<typeof loa
   return [
     `${status.project}/${status.sliceId}: ${status.status}`,
     `lifecycle: ${status.lifecycleStatus}`,
+    ...(status.evidence ? [`evidence: TDD=${status.evidence.tdd} | verify=${status.evidence.targetedVerification} | review=${status.evidence.review}`] : []),
     `next: ${status.nextAction}`,
     ...(status.phasePacket ? ["", renderPhaseSkillPacket(status.phasePacket)] : []),
   ].join("\n");

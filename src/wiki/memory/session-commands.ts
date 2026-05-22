@@ -7,6 +7,7 @@ import { renderStructuredHandoverPrompt } from "./handover/render";
 import { loadForgeProjectProjection, loadForgeSliceStatus } from "../../forge/vault/load-project";
 import { buildPromptPacket } from "../../wiki/memory/prompt-packet";
 import { tailMemoryLog, writeMemoryLogEntry, writeMemoryNote } from "../../wiki/memory/store";
+import { collectCheckpoint } from "../../health/checkpoint/index";
 
 export async function resumeCommand(args: string[]): Promise<void> {
   const json = args.includes("--json");
@@ -20,6 +21,7 @@ export async function resumeCommand(args: string[]): Promise<void> {
   ]);
   const nextAction = readProjectionNextAction(statusTruth);
   const handoverStaleness = latestHandover ? detectForgeHandoverStaleness(latestHandover, repo) : null;
+  const healthSummary = await collectHealthSummary(project, repo);
   const payload = {
     kind: "forge-resume" as const,
     project,
@@ -28,10 +30,17 @@ export async function resumeCommand(args: string[]): Promise<void> {
     latestHandover,
     handoverStaleness,
     nextAction,
+    healthSummary,
   };
   if (json) printJson(payload);
   else {
     printLine(`resume ${project}: ${nextAction}`);
+    if (healthSummary) {
+      printLine(`health: ${healthSummary.status} (${healthSummary.freshPages} fresh, ${healthSummary.stalePages} stale, ${healthSummary.boundPages} bound)`);
+      if (healthSummary.stalePages > 0) {
+        printLine(`  ! ${healthSummary.stalePages} stale page(s) detected — consider running: wiki checkpoint ${project} --repo ${repo} --json`);
+      }
+    }
     if (latestHandover) {
       printLine(`handover: ${latestHandover.path}`);
       if (handoverStaleness?.status === "stale") {
@@ -136,6 +145,7 @@ export async function handoverCommand(args: string[]): Promise<void> {
   const explicitRunbookCommands = readRepeatedFlagValues(args, "--command");
   const runbookCommands = explicitRunbookCommands.length > 0 ? explicitRunbookCommands : auto.runbookCommands;
   const resolvedBase = await resolveHandoverBase(repo, base);
+  const healthSummary = await collectHealthSummary(project, repo);
   const result = await writeForgeHandover({
     project,
     sessionId,
@@ -167,8 +177,11 @@ export async function handoverCommand(args: string[]): Promise<void> {
     prompt: nextSessionPrompt,
     instruction: "Return this prompt to the user verbatim in a fenced text block; do not only summarize the handover path.",
   };
-  if (json) printJson({ ...result, nextSessionPrompt, handoff });
+  if (json) printJson({ ...result, nextSessionPrompt, handoff, healthSummary });
   else {
+    if (healthSummary) {
+      printLine(`vault health: ${healthSummary.status} (${healthSummary.freshPages} fresh, ${healthSummary.stalePages} stale, ${healthSummary.boundPages} bound)`);
+    }
     printLine("ACTION REQUIRED: give the user this copy/paste prompt for the next agent session.");
     printLine("Copy/paste prompt for the next agent session:");
     printLine("```text");
@@ -267,4 +280,28 @@ function readRepeatedFlagValues(args: readonly string[], flag: string): readonly
     if (args[index] === flag && args[index + 1]) values.push(args[index + 1]);
   }
   return values;
+}
+
+type HealthSummary = {
+  status: "clean" | "degraded";
+  boundPages: number;
+  stalePages: number;
+  freshPages: number;
+};
+
+async function collectHealthSummary(project: string, repo: string): Promise<HealthSummary | null> {
+  try {
+    const result = await collectCheckpoint(project, repo);
+    const stalePages = result.stalePages.length;
+    const boundPages = result.boundPages;
+    const freshPages = boundPages - stalePages;
+    return {
+      status: result.freshnessClean ? "clean" : "degraded",
+      boundPages,
+      stalePages,
+      freshPages,
+    };
+  } catch {
+    return null;
+  }
 }
