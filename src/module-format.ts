@@ -20,41 +20,6 @@ export function lintFrontmatter(vaultPath: string, content: string, safeMatter: 
   return { body: parsed.content, missingFields };
 }
 
-export function normalizeModuleFrontmatter(project: string, moduleName: string, data: FrontmatterData, changes: string[]): FrontmatterData {
-  const next: FrontmatterData = { ...data };
-
-  if (next.title !== moduleTitle(moduleName)) {
-    next.title = moduleTitle(moduleName);
-    changes.push("updated title frontmatter");
-  }
-  if (next.type !== "module") {
-    next.type = "module";
-    changes.push("set type: module");
-  }
-  if (next.project !== project) {
-    next.project = project;
-    changes.push(`set project: ${project}`);
-  }
-  if (next.module !== moduleName) {
-    next.module = moduleName;
-    changes.push(`set module: ${moduleName}`);
-  }
-  if (next.status !== "current") {
-    next.status = "current";
-    changes.push("set status: current");
-  }
-  if (!next.updated) {
-    next.updated = today();
-    changes.push("set updated date");
-  }
-  if (!next.verification_level) {
-    next.verification_level = "code-verified";
-    changes.push("set verification_level: code-verified");
-  }
-
-  return orderFrontmatter(next, ["title", "type", "project", "module", "updated", "status", "verification_level", "source_paths", "aliases"]);
-}
-
 export function lintWikilinks(currentVaultPath: string, body: string, noteIndex: NoteIndex): string[] {
   const issues: string[] = [];
   const links = extractWikilinks(body);
@@ -213,17 +178,3 @@ function normalizeHeading(value: string) {
   return headingSlugger.slug(value.trim());
 }
 
-function moduleTitle(moduleName: string) {
-  return `${moduleName.split(/[-_]/g).filter(Boolean).map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(" ")} Module`;
-}
-
-function orderFrontmatter(data: FrontmatterData, preferredOrder: string[]) {
-  const ordered: FrontmatterData = {};
-  for (const key of preferredOrder) if (key in data) ordered[key] = data[key];
-  for (const [key, value] of Object.entries(data)) if (!(key in ordered)) ordered[key] = value;
-  return ordered;
-}
-
-function today() {
-  return new Date().toISOString().slice(0, 10);
-}

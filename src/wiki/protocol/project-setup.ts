@@ -1,7 +1,6 @@
 export {
   createModule,
   createModuleInternal,
-  normalizeModule,
   onboardPlan,
   onboardProject,
   pruneEmptyProjectDirs,

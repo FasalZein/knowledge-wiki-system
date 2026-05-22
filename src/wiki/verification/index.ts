@@ -1,5 +1,5 @@
 export { bindSourcePaths, verifyPage } from "./verification-pages";
-export { statusProject, lintProject, lintSemanticProject, verifyProject, cacheClear, collectStatusRow, collectVerifySummary, collectLintResult, collectSemanticLintResult, loadLintingSnapshot } from "./linting";
+export { statusProject, lintProject, verifyProject, cacheClear, collectStatusRow, collectVerifySummary, collectLintResult, collectSemanticLintResult, loadLintingSnapshot } from "./linting";
 export type { LintingSnapshot } from "./linting";
 export { applyVerificationLevel } from "./verification-shared";
 export { acknowledgeImpact } from "./acknowledge-impact";

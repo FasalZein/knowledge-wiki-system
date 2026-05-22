@@ -1,9 +1,9 @@
 import { readFileSync, readdirSync, rmSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { VAULT_ROOT } from "../../../constants";
-import { mkdirIfMissing, nowIso, orderFrontmatter, requireValue, safeMatter, writeNormalizedPage } from "../../../cli-shared";
+import { nowIso, orderFrontmatter, safeMatter } from "../../../cli-shared";
 import { slugify } from "../planning";
-import { exists, readText } from "../../../lib/fs";
+import { exists } from "../../../lib/fs";
 import { printJson, printLine } from "../../../lib/cli-output";
 import { classifyVaultFolderPath } from "../../../shared/project-structure/vault-taxonomy";
 
@@ -90,35 +90,6 @@ const LAYERS: Record<string, LayerDefinition> = {
   },
 };
 
-export async function scaffoldLayer(args: string[]) {
-  const name = args[0];
-  requireValue(name, "layer");
-  const layer = LAYERS[name];
-  if (!layer) throw new Error(`unknown layer: ${name}`);
-  for (const file of layer.scaffold()) {
-    const outputPath = join(VAULT_ROOT, file.path);
-    await mkdirIfMissing(join(VAULT_ROOT, name));
-    if (await exists(outputPath)) continue;
-    writeNormalizedPage(outputPath, file.content, file.data);
-    printLine(`created ${relative(VAULT_ROOT, outputPath)}`);
-  }
-}
-
-export async function createLayerPage(args: string[]) {
-  const layerName = args[0];
-  const title = args.slice(1).join(" ").trim();
-  requireValue(layerName, "layer");
-  requireValue(title || undefined, "title");
-  const layer = LAYERS[layerName];
-  if (!layer) throw new Error(`unknown layer: ${layerName}`);
-  const page = layer.createPage(title);
-  const outputPath = join(VAULT_ROOT, page.path);
-  await mkdirIfMissing(join(VAULT_ROOT, layerName));
-  if (await exists(outputPath)) throw new Error(`layer page already exists: ${relative(VAULT_ROOT, outputPath)}`);
-  writeNormalizedPage(outputPath, page.content, page.data);
-  printLine(`created ${relative(VAULT_ROOT, outputPath)}`);
-}
-
 export async function lintVault(args: string[]) {
   const json = args.includes("--json");
   const result = await collectVaultLintResult();
@@ -150,7 +121,7 @@ export async function collectVaultLintResult() {
       const layer = LAYERS[entry];
       if (!layer) continue;
       const files = [...new Bun.Glob("**/*.md").scanSync({ cwd: fullPath, onlyFiles: true })];
-      if (!files.length) issues.push(`${entry}/ empty custom layer: run scaffold-layer or create-layer-page`);
+      if (!files.length) issues.push(`${entry}/ empty custom layer: add an index.md to populate it`);
       for (const file of files) {
         const rel = `${entry}/${file.replaceAll("\\", "/")}`;
         if (!layer.allowPath(rel)) issues.push(`${rel} invalid custom-layer path for ${entry}`);
@@ -234,18 +205,3 @@ export async function pruneGhostProjects(args: string[]) {
   if (!write && removed.length > 0) printLine("dry run only; pass --write to remove ghost project folders");
 }
 
-export async function summarizeLayer(args: string[]) {
-  const name = args[0];
-  requireValue(name, "layer");
-  const layer = LAYERS[name];
-  if (!layer) throw new Error(`unknown layer: ${name}`);
-  const layerDir = join(VAULT_ROOT, name);
-  const pages = await exists(layerDir) ? [...new Bun.Glob("**/*.md").scanSync({ cwd: layerDir, onlyFiles: true })] : [];
-  const previews: string[] = [];
-  for (const file of pages.slice(0, 5)) {
-    const body = await readText(join(layerDir, file));
-    const heading = body.split("\n").find((line) => line.startsWith("# "))?.replace(/^#\s+/u, "") ?? file;
-    previews.push(`- ${heading}`);
-  }
-  printLine(`# ${layer.title}\n\n${layer.description}\n\nPages: ${pages.length}\n${previews.join("\n")}`);
-}

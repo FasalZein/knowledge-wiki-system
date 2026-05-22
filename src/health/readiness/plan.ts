@@ -83,7 +83,7 @@ export async function maintainProject(args: string[]) {
       printLine(`  3. wiki drift-check ${options.project} --show-unbound`);
       printLine(`  4. update impacted wiki pages`);
       printLine(`  5. wiki verify-page ${options.project} <page...> <level>`);
-      printLine(`  6. wiki lint ${options.project} && wiki lint-semantic ${options.project}`);
+      printLine(`  6. wiki lint ${options.project}`);
       printLine(worktree
         ? `  7. wiki forge check ${options.project} --repo ${result.repo} --worktree`
         : `  7. wiki forge check ${options.project} --repo ${result.repo} --base ${options.base}`);

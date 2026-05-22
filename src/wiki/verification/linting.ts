@@ -43,19 +43,6 @@ export async function statusProject(args: string[]) {
   else for (const row of rows) printLine(`${row.project}: modules=${row.modules} pages=${row.pages} bound=${row.bound} unbound=${row.unbound} stale=${row.stale} root=${row.root}`);
 }
 
-export async function lintSemanticProject(args: string[]) {
-  const project = args.find((arg) => !arg.startsWith("--"));
-  requireValue(project, "project");
-  const json = args.includes("--json");
-  const result = await collectSemanticLintResult(project);
-  if (json) printJson(result);
-  else if (result.issues.length) {
-    printLine(`semantic lint found ${result.issues.length} issue(s) for ${project}:`);
-    for (const issue of result.issues) printLine(`- ${issue}`);
-  } else printLine(`semantic lint passed for ${project}`);
-  if (result.issues.length) throw new Error(`semantic lint failed for ${project}`);
-}
-
 export async function lintProject(args: string[]) {
   const project = args.find((arg) => !arg.startsWith("--"));
   requireValue(project, "project");

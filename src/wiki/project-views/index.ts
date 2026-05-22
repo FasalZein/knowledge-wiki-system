@@ -11,4 +11,4 @@ export { slugify } from "./planning/index";
 export { dependencyGraph } from "./graph";
 export { updateIndex, writeProjectIndex, collectStaleIndexTargets, writeNavigationIndex, writeNamedNavigationTargets } from "./index-log";
 export { summaryProject } from "./projection/summary";
-export { createLayerPage, lintVault, pruneGhostProjects, scaffoldLayer } from "./projection/layers";
+export { lintVault, pruneGhostProjects } from "./projection/layers";

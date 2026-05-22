@@ -4,7 +4,6 @@ import { appendLogEntry } from "../../lib/log";
 import { createResearchPage } from "../research";
 import { assertGlobalResearchAllowed, assertProjectExists, isResearchRoutingFlag, readResearchProjectRouting } from "../research/project-routing";
 import { buildAnswerBrief } from "./answer-brief";
-import { fileAnswerBrief } from "./answer-filing";
 import { parseAskOptions } from "./answer-request";
 import { renderAnswerBrief } from "./answer-rendering";
 import { printJson, printLine } from "../../lib/cli-output";
@@ -28,14 +27,6 @@ export async function askProject(args: string[]) {
     });
     return;
   }
-  printLine(renderAnswerBrief(brief, { verbose: options.verbose }));
-}
-
-export async function fileAnswer(args: string[]) {
-  const options = parseAskOptions(args);
-  const brief = await buildAnswerBrief(options);
-  const filed = await fileAnswerBrief(brief, options.slug);
-  printLine(`${filed.existed ? "updated" : "created"} ${filed.relativePath}`);
   printLine(renderAnswerBrief(brief, { verbose: options.verbose }));
 }
 

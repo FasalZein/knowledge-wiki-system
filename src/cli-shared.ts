@@ -87,7 +87,6 @@ Planning & Hierarchy:
 
 Verification & Drift:
   wiki lint <project> [--json]
-  wiki lint-semantic <project> [--json]
   wiki verify <project> [--json]
   wiki verify-page <project> <module-or-page...> <level> [--dry-run] [--allow-downgrade]
   wiki verify-page <project> --all <level> [--dry-run] [--allow-downgrade]
@@ -101,16 +100,12 @@ Project Setup:
   wiki onboard <project> [--repo <path>]
   wiki onboard-plan <project> [--repo <path>] [--write]
   wiki create-module <project> <module> [--source <path...>]
-  wiki normalize-module <project> <module> [--write]
   wiki sync <project> [--repo <path>] [--write] [--json]
-  wiki scaffold-layer <name>
-  wiki create-layer-page <layer> <title...>
   wiki lint-vault [--json]
   wiki setup-shell [vault-path]
 
 Retrieval:
   wiki ask <project> [--expand] [--verbose] [-n <num>] <question...>
-  wiki file-answer <project> [--expand] [--verbose] [--slug <slug>] [-n <num>] <question...>
   wiki query [--expand|--bm25] <query...>
   wiki search [--hybrid] <query...>
   wiki qmd-setup

@@ -3,7 +3,7 @@ import { printHelp } from "../cli-shared";
 import { dependencyGraph } from "./project-views/graph";
 import { featureStatusCommand } from "./project-views/status";
 import { updateIndex } from "./project-views/index-log";
-import { createLayerPage, lintVault, pruneGhostProjects, scaffoldLayer } from "./project-views/projection/layers";
+import { lintVault, pruneGhostProjects } from "./project-views/projection/layers";
 import { summaryProject } from "./project-views/projection/summary";
 import { checkpoint } from "../health/checkpoint/index";
 import { commitCheck, installGitHook } from "../health/sync/commit-check";
@@ -15,15 +15,15 @@ import { lintRepo } from "../health/lint/index";
 import { maintainProject } from "../health/maintain";
 import { refreshFromGit, refreshOnMerge, refreshProject } from "../health/sync/refresh";
 import { syncProject } from "../health/sync/index";
-import { scaffoldProject, onboardProject, onboardPlan, createModule, normalizeModule, pruneEmptyProjectDirs, obsidianCommand, setupShell } from "./protocol";
+import { scaffoldProject, onboardProject, onboardPlan, createModule, pruneEmptyProjectDirs, obsidianCommand, setupShell } from "./protocol";
 import { scaffoldResearch, researchStatus, ingestResearch, ingestSource, lintResearch, auditResearch, handoffResearch, bridgeResearch, migrateProjectResearch } from "./research";
-import { askProject, fileAnswer, fileResearch } from "./retrieval/answers";
+import { askProject, fileResearch } from "./retrieval/answers";
 import { qmdEmbed, qmdSetup, qmdStatus, qmdUpdate, queryVault, searchVault } from "./retrieval/qmd-commands";
 import { forgeAmendCommand, forgeCheckCommand, forgeCloseCommand, forgeEvidenceCommand, forgeNextCommand, forgePlanCommand, forgeReleaseCommand, forgeReviewCommand, forgeRunCommand, forgeStartCommand, forgeStatusCommand } from "../forge/workflow/commands";
 import { exportPromptCommand, handoverCommand, logCommand, noteCommand, resumeCommand } from "./memory/commands";
 import { acknowledgeImpact } from "./verification/acknowledge-impact";
 import { bindSourcePaths, verifyPage } from "./verification/verification-pages";
-import { cacheClear, lintProject, lintSemanticProject, verifyProject } from "./verification/linting";
+import { cacheClear, lintProject, verifyProject } from "./verification/linting";
 import { configCommand, initCommand } from "./config";
 import { schemaCommand } from "./schema";
 
@@ -34,7 +34,6 @@ export const WIKI_COMMANDS: Record<string, CommandHandler> = {
   "create-module": (args) => createModule(args),
   onboard: (args) => onboardProject(args),
   "onboard-plan": (args) => onboardPlan(args),
-  "normalize-module": (args) => normalizeModule(args),
   "prune-empty-dirs": (args) => pruneEmptyProjectDirs(args),
   dashboard: (args) => dashboardProject(args),
   "commit-check": (args) => commitCheck(args),
@@ -62,12 +61,10 @@ export const WIKI_COMMANDS: Record<string, CommandHandler> = {
   log: (args) => logCommand(args),
   obsidian: (args) => obsidianCommand(args),
   lint: (args) => lintProject(args),
-  "lint-semantic": (args) => lintSemanticProject(args),
   verify: (args) => verifyProject(args),
   search: (args) => searchVault(args),
   query: (args) => queryVault(args),
   ask: (args) => askProject(args),
-  "file-answer": (args) => fileAnswer(args),
   "research:scaffold": (args) => scaffoldResearch(args),
   "research:status": (args) => researchStatus(args),
   "research:ingest": (args) => ingestResearch(args),
@@ -88,8 +85,6 @@ export const WIKI_COMMANDS: Record<string, CommandHandler> = {
   "cache-clear": () => cacheClear(),
   summary: (args) => summaryProject(args),
   "setup-shell": (args) => setupShell(args),
-  "scaffold-layer": (args) => scaffoldLayer(args),
-  "create-layer-page": (args) => createLayerPage(args),
   "lint-vault": (args) => lintVault(args),
   "prune-ghost-projects": (args) => pruneGhostProjects(args),
   "feature-status": (args) => featureStatusCommand(args),

@@ -6,7 +6,6 @@ export {
   onboardPlan,
   createModule,
   createModuleInternal,
-  normalizeModule,
   pruneEmptyProjectDirs,
 } from "./project-setup";
 export { setupShell } from "./setup/shell";

@@ -18,7 +18,6 @@ import {
   ensurePrimaryHeading,
   ensureSection,
   normalizeInterfacesSection,
-  normalizeModuleFrontmatter,
   normalizeTableSpacing,
 } from "../../../module-format";
 import { writeProjectIndex } from "../../project-views";
@@ -117,38 +116,6 @@ export async function createModuleInternal(project: string, moduleName: string, 
   ].join("\n");
   writeNormalizedPage(specPath, body, data);
   return specPath;
-}
-
-export async function normalizeModule(args: string[]) {
-  const project = args[0];
-  const moduleName = args[1];
-  const write = args.includes("--write");
-  requireValue(project, "project");
-  requireValue(moduleName, "module");
-  const specPath = projectModuleSpecPath(project, moduleName);
-  await assertExists(specPath, `module spec not found: ${relative(VAULT_ROOT, specPath)}`);
-  const parsed = safeMatter(specPath, await readText(specPath));
-  if (!parsed) throw new Error(`unable to parse frontmatter for ${relative(VAULT_ROOT, specPath)}`);
-  const changes: string[] = [];
-  const data = normalizeModuleFrontmatter(project, moduleName, parsed.data, changes);
-  let body = parsed.content.replace(/\r\n/g, "\n").trim();
-  body = ensurePrimaryHeading(body, moduleTitle(moduleName), changes);
-  body = normalizeInterfacesSection(body, changes);
-  body = normalizeTableSpacing(body, changes);
-  body = ensureSection(body, "## Highlights", defaultHighlightsSection(), changes);
-  body = ensureSection(body, "## Ownership", defaultOwnershipSection(), changes);
-  body = ensureSection(body, "## Key Files", defaultKeyFilesSection(), changes);
-  body = ensureSection(body, "## Interfaces", defaultInterfacesSection(), changes);
-  body = ensureSection(body, "## Data Model", defaultDataModelSection(), changes);
-  body = ensureSection(body, "## Dependencies", defaultDependenciesSection(), changes);
-  body = ensureSection(body, "## Verification", defaultVerificationSection(), changes);
-  body = ensureSection(body, "## Cross Links", defaultCrossLinksSection(project, moduleName), changes);
-  if (!changes.length) return printLine(`module already normalized: ${project}/${moduleName}`);
-  printLine(`${write ? "normalized" : "would normalize"} ${project}/${moduleName}:`);
-  for (const change of changes) printLine(`- ${change}`);
-  if (!write) return printLine("dry run only; pass --write to apply changes");
-  writeNormalizedPage(specPath, body, data);
-  printLine(`updated ${relative(VAULT_ROOT, specPath)}`);
 }
 
 function parseOnboardPlanOptions(args: string[]) {

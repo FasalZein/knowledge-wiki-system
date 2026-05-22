@@ -14,8 +14,8 @@ export type CommandSurfaceEntry = {
 
 const COMMAND_SURFACE = [
   entry(["help"], "admin-view", "Help renders command documentation."),
-  entry(["init", "scaffold-project", "onboard", "onboard-plan", "create-module", "normalize-module", "prune-empty-dirs", "prune-ghost-projects", "obsidian", "setup-shell", "config", "schema"], "admin-view", "Setup/configuration commands; not workflow authority."),
-  entry(["search", "query", "ask", "file-answer", "research", "research:scaffold", "research:status", "research:ingest", "research:file", "research:lint", "research:audit", "research:handoff", "research:bridge", "research:migrate-projects", "source", "source:ingest", "qmd-status", "qmd-update", "qmd-embed", "qmd-setup"], "wiki-memory", "Wiki memory and retrieval commands."),
+  entry(["init", "scaffold-project", "onboard", "onboard-plan", "create-module", "prune-empty-dirs", "prune-ghost-projects", "obsidian", "setup-shell", "config", "schema"], "admin-view", "Setup/configuration commands; not workflow authority."),
+  entry(["search", "query", "ask", "research", "research:scaffold", "research:status", "research:ingest", "research:file", "research:lint", "research:audit", "research:handoff", "research:bridge", "research:migrate-projects", "source", "source:ingest", "qmd-status", "qmd-update", "qmd-embed", "qmd-setup"], "wiki-memory", "Wiki memory and retrieval commands."),
   entry(["handover", "agent-handover"], "wiki-memory", "Typed handover memory object and user-facing next-session prompt.", { handler: "handover" }),
   entry(["resume"], "wiki-memory", "Typed resume packet from handover memory and Forge status truth.", { handler: "resume" }),
   entry(["note", "log"], "wiki-memory", "Typed project memory entries that do not mutate Forge lifecycle.", { handler: "memory" }),
@@ -26,8 +26,8 @@ const COMMAND_SURFACE = [
   entry(["forge:start", "forge:check", "forge:close", "forge:evidence", "forge:review", "forge:tdd", "forge:amend", "forge:release"], "forge-workflow", "Internal Forge lifecycle and evidence commands used by phase packets, repair flows, and automation.", { mayMutateLifecycle: true, surface: "internal" }),
   entry(["next"], "forge-workflow", "Top-level alias for Forge next action.", { handler: "forge:next", mayMutateLifecycle: false, surface: "operator" }),
   entry(["plan"], "forge-workflow", "Top-level one-shot Forge planning path for feature, PRD, and slice creation.", { handler: "forge:plan", mayMutateLifecycle: true, surface: "operator" }),
-  entry(["dashboard", "dependency-graph", "summary", "update-index", "feature-status", "scaffold-layer", "create-layer-page", "lint-vault"], "admin-view", "Generated views or hierarchy admin; never lifecycle authority.", { mayReadGeneratedProjections: true }),
-  entry(["checkpoint", "maintain", "refresh", "refresh-from-git", "sync", "discover", "ingest-diff", "commit-check", "install-git-hook", "refresh-on-merge", "lint-repo", "doctor", "lint", "lint-semantic", "verify", "bind", "drift-check", "verify-page", "cache-clear", "acknowledge-impact"], "admin-view", "Wiki maintenance/freshness/verification admin; must not be treated as Forge lifecycle authority."),
+  entry(["dashboard", "dependency-graph", "summary", "update-index", "feature-status", "lint-vault"], "admin-view", "Generated views or hierarchy admin; never lifecycle authority.", { mayReadGeneratedProjections: true }),
+  entry(["checkpoint", "maintain", "refresh", "refresh-from-git", "sync", "discover", "ingest-diff", "commit-check", "install-git-hook", "refresh-on-merge", "lint-repo", "doctor", "lint", "verify", "bind", "drift-check", "verify-page", "cache-clear", "acknowledge-impact"], "admin-view", "Wiki maintenance/freshness/verification admin; must not be treated as Forge lifecycle authority."),
 ] as const satisfies readonly CommandSurfaceEntry[];
 
 export function listCommandSurfaceEntries(): readonly CommandSurfaceEntry[] {
