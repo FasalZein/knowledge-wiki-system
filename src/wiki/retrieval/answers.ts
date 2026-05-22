@@ -36,6 +36,7 @@ function serializeAnswerSources(sources: import("../../types").AnswerSource[]) {
     vaultPath: source.vaultPath,
     markdownPath: source.markdownPath,
     scope: source.scope,
+    tier: source.tier,
     score: source.result.score,
     adjustedScore: source.adjustedScore,
     evidence: source.evidence,
