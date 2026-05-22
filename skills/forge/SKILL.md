@@ -95,23 +95,24 @@ The phase packet from the last active slice tells you where to pick up.
 
 ### Feature lifecycle
 ```
-[research] → plan (grill → prd → slices) → implement → verify → review → close
+[research] → plan (grill → prd → slices) → implement → verify → review → close → [improve]
 ```
 
-| Phase | Skill loaded | What happens | Gate to advance |
-|-------|-------------|--------------|-----------------|
-| research | /research + /wiki | Autonomous search, scrape, synthesize. File findings via `wiki research file`. | Findings filed in vault |
-| plan (1/3) | /grill-with-docs | Resolve domain language, challenge terms, record decisions. | Terms resolved |
-| plan (2/3) | /write-a-prd | Synthesize PRD with acceptance criteria. | PRD exists |
-| plan (3/3) | /prd-to-slices | Break into thin vertical tracer-bullet slices. | Slices released |
-| implement | /tdd | Ralph loop: RED→GREEN→commit, one behavior per iteration. | TDD evidence recorded |
-| verify | /forge | Run targeted verification against PRD criteria. | Verification passed |
-| review | /forge | Code review (can be subagent-driven). | Approved verdict |
-| close | /forge | Check gates, close the slice. | Slice status = done |
+| Phase | Skill loaded | What happens | Command | Gate |
+|-------|-------------|--------------|---------|------|
+| research | /research + /wiki | Web search, scrape, synthesize | `wiki research file <topic> --project <p> "<title>"` | Findings filed in vault |
+| plan (1/3) | /grill-with-docs | Resolve domain language, challenge terms | `wiki forge grill record <project>` | Terms resolved |
+| plan (2/3) | /write-a-prd | Synthesize PRD with acceptance criteria | `wiki forge plan <p> <feat> --scaffold` | PRD exists |
+| plan (3/3) | /prd-to-slices | Break into thin vertical slices | `wiki forge plan <p> <feat> --create-artifacts` | Slices released |
+| implement | /tdd | Ralph loop: RED→GREEN→commit per behavior | `wiki forge tdd cycle <p> <slice> --test <path> ...` | TDD evidence |
+| verify | /forge | Targeted verification against PRD criteria | `wiki forge evidence <p> <slice> verify --command "<cmd>"` | Verification passed |
+| review | /forge (isolated subagent) | Review in SEPARATE context — never self-review | `wiki forge review record <p> <slice> --verdict approved --reviewer codex` | Approved verdict |
+| close | /forge | Check all gates, close the slice | `wiki forge check <p> <slice>` then `wiki forge close <p> <slice>` | Slice done |
+| improve | /improve-codebase-architecture + /desloppify | Post-close quality pass | `wiki forge improve <project> --json` | Findings filed as follow-up work |
 
 ### Interrupts
-- **/diagnose** — bug found mid-phase. Diagnose loop runs. Returns to interrupted phase after fix.
-- **/improve-codebase-architecture** — architecture friction found. Findings become new Forge-tracked work.
+- **/diagnose** — bug found mid-phase. Diagnose loop runs (feedback loop → reproduce → hypothesise → instrument → fix). Returns to interrupted phase.
+- **/improve-codebase-architecture** — can also interrupt during review if architecture friction is found. Findings become new Forge-tracked slices.
 
 ### Session end
 ```

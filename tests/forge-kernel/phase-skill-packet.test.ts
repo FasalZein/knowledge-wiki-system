@@ -57,8 +57,8 @@ describe("phase skill-chain packets", () => {
 
     expect(packet.phase).toBe("review");
     expect(packet.requiredSkills).toEqual(["forge"]);
-    expect(packet.requiredOutputs).toEqual(["review session with approved verdict"]);
-    expect(packet.forbiddenFallbacks).toContain("do not close without an approved review");
+    expect(packet.requiredOutputs).toEqual(["review session with approved verdict from isolated reviewer"]);
+    expect(packet.forbiddenFallbacks).toContain("do not self-review — implementation and review must never share a context window");
     expect(packet.subagentPolicy).toMatchObject({ allowed: true, mode: "review-evidence-only" });
   });
 

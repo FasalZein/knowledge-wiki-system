@@ -241,24 +241,26 @@ function buildReviewPacket(context: PhaseSkillPacketContext): PhaseSkillPacket {
     forbiddenWrites: [
       "source file edits during review",
       "direct Forge evidence frontmatter edits",
+      "self-reviewing in the same context that implemented the code",
     ],
     subagentPolicy: {
       allowed: true,
       mode: "review-evidence-only",
-      guidance: "review subagents may inspect implementation and produce review findings; parent records lifecycle evidence",
+      guidance: "MANDATORY: review MUST run in a separate context (subagent or fresh session). The implementing context is too biased to review its own work. Spawn a review subagent with isolated context.",
     },
     requiredSkills: ["forge"],
     requiredOutputs: [
-      "review session with approved verdict",
+      "review session with approved verdict from isolated reviewer",
     ],
     forbiddenFallbacks: [
-      "do not close without an approved review",
+      "do not self-review — implementation and review must never share a context window",
+      "do not close without an approved review from an isolated reviewer",
     ],
     nextCommands: [
-      `wiki forge review start ${project} ${sliceId} --reviewer <reviewer> --mode subagent`,
-      `wiki forge review record ${project} ${sliceId} --verdict approved --reviewer <reviewer>`,
+      `wiki forge review start ${project} ${sliceId} --reviewer codex --mode subagent`,
+      `wiki forge review record ${project} ${sliceId} --verdict approved --reviewer codex`,
     ],
-    contextDiscipline: "Review the implementation diff, test coverage, and PRD criteria.",
+    contextDiscipline: "Spawn a review subagent with fresh context. Pass only the diff, test results, and PRD criteria. The reviewer has no memory of implementation decisions.",
   };
 }
 
