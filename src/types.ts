@@ -57,6 +57,7 @@ export type AnswerSource = {
   markdownPath: string;
   vaultPath: string;
   scope: "project" | "wiki" | "meta" | "other";
+  tier: "direct" | "primary" | "supporting";
   note: NoteInfo | null;
   evidence: { text: string; lineNumber: number | null; score: number };
 };

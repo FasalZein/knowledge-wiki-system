@@ -38,11 +38,14 @@ export async function buildAnswerBrief(options: AskOptions): Promise<AnswerBrief
   const noteIndex = await buildScopedNoteIndex(candidateResults.map((result) => fromQmdFile(result.file)));
   const sources = selectAnswerSources(options.project, options.question, candidateResults, noteIndex);
 
-  const allPrimarySources = sources.filter((source) => source.scope === "project");
+  const directSources = sources.filter((source) => source.tier === "direct");
+  const allPrimarySources = sources.filter((source) => source.tier === "primary");
   const strongPrimarySources = allPrimarySources.filter((source) => source.evidence.score >= 2);
   const primarySources = (strongPrimarySources.length >= 2 ? strongPrimarySources : allPrimarySources).slice(0, options.maxResults);
-  const supportingSources = sources.filter((source) => source.scope !== "project").slice(0, Math.min(3, options.maxResults));
-  const answerSources = strongPrimarySources.length ? strongPrimarySources.slice(0, options.maxResults) : [...primarySources];
+  const supportingSources = sources.filter((source) => source.tier === "supporting").slice(0, Math.min(3, options.maxResults));
+  const answerSources = directSources.length
+    ? [...directSources, ...strongPrimarySources.filter((s) => s.tier !== "direct")].slice(0, options.maxResults)
+    : strongPrimarySources.length ? strongPrimarySources.slice(0, options.maxResults) : [...primarySources];
 
   return {
     project: options.project,

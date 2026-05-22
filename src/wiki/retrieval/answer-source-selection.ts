@@ -31,7 +31,19 @@ export function selectAnswerSources(project: string, question: string, candidate
     const key = source.vaultPath.toLowerCase();
     if (!byVaultPath.has(key)) byVaultPath.set(key, source);
   }
-  return [...byVaultPath.values()].sort((left, right) => (right.adjustedScore !== left.adjustedScore ? right.adjustedScore - left.adjustedScore : right.result.score - left.result.score));
+  return [...byVaultPath.values()].sort((left, right) => {
+    if (left.tier !== right.tier) {
+      const tierOrder = { direct: 0, primary: 1, supporting: 2 };
+      return tierOrder[left.tier] - tierOrder[right.tier];
+    }
+    return right.adjustedScore !== left.adjustedScore ? right.adjustedScore - left.adjustedScore : right.result.score - left.result.score;
+  });
+}
+
+function classifyTier(scope: AnswerSource["scope"], evidenceScore: number): AnswerSource["tier"] {
+  if (scope === "project" && evidenceScore >= 4) return "direct";
+  if (scope === "project") return "primary";
+  return "supporting";
 }
 
 function toAnswerSource(project: string, question: string, result: QmdResult, noteIndex: NoteIndex): AnswerSource {
@@ -41,7 +53,8 @@ function toAnswerSource(project: string, question: string, result: QmdResult, no
   const scope = classifyAnswerScope(project, markdownPath, note);
   const evidence = buildEvidenceExcerpt(note, result, question);
   const adjustedScore = scoreAnswerSource(project, question, markdownPath, scope, result.score, evidence.score, note?.qualitySignals, note);
-  return { result, adjustedScore, markdownPath, vaultPath, scope, note, evidence };
+  const tier = classifyTier(scope, evidence.score);
+  return { result, adjustedScore, markdownPath, vaultPath, scope, tier, note, evidence };
 }
 
 function questionPrefersResearch(question: string) {
@@ -90,15 +103,24 @@ export function scoreAnswerSource(
   if (normalized.startsWith(`${projectPrefix}specs/slices/`) && /\/(index|plan|test-plan)\.md$/u.test(normalized)) adjusted += 0.45;
 
   const lowerQuestion = question.toLowerCase();
-  if (/\bfeatures?\b/u.test(lowerQuestion) && normalized.startsWith(`${projectPrefix}specs/features/feat-`)) adjusted += 0.6;
+  if (/\bfeatur/u.test(lowerQuestion) && normalized.startsWith(`${projectPrefix}specs/features/feat-`)) adjusted += 0.6;
   if (/\bprds?\b/u.test(lowerQuestion)) {
     if (normalized === `${projectPrefix}specs/index.md`) adjusted += 0.8;
     if (normalized.startsWith(`${projectPrefix}specs/prds/prd-`)) adjusted += 0.7;
   }
-  if (/\b(slice|task)\b/u.test(lowerQuestion) && normalized.startsWith(`${projectPrefix}specs/slices/`)) adjusted += 0.45;
+  if (/\b(slices?|tasks?)\b/u.test(lowerQuestion) && normalized.startsWith(`${projectPrefix}specs/slices/`)) adjusted += 0.45;
   if (/\bforge\b/u.test(lowerQuestion) && normalized === `${projectPrefix}decisions.md`) adjusted += 0.5;
-  if (/\b(term|terms|terminology|domain language|glossary)\b/u.test(lowerQuestion) && normalized === `${projectPrefix}architecture/domain-language.md`) adjusted += 0.8;
-  if (/\b(why|decision|decisions|rationale|tradeoff|tradeoffs)\b/u.test(lowerQuestion) && normalized === `${projectPrefix}decisions.md`) adjusted += 0.5;
+  if (/\b(terms?|terminolog|domain language|glossar)/u.test(lowerQuestion) && normalized === `${projectPrefix}architecture/domain-language.md`) adjusted += 0.8;
+  if (/\b(why|decisions?|rationale|tradeoffs?)\b/u.test(lowerQuestion)) {
+    if (normalized === `${projectPrefix}decisions.md`) adjusted += 0.5;
+    if (normalized.startsWith(`${projectPrefix}adrs/`)) adjusted += 0.45;
+  }
+  if (/\b(architect|design)\b/u.test(lowerQuestion) && normalized.startsWith(`${projectPrefix}architecture/`)) adjusted += 0.4;
+  if (/\bplan(?:ning|s)?\b/u.test(lowerQuestion)) {
+    if (normalized.startsWith(`${projectPrefix}specs/features/feat-`)) adjusted += 0.35;
+    if (normalized.includes("/planning-session")) adjusted += 0.4;
+  }
+  if (/\b(domain|terminolog|language)\b/u.test(lowerQuestion) && normalized === `${projectPrefix}architecture/domain-language.md`) adjusted += 0.5;
 
   if (projectBoundResearch) adjusted += prefersResearch ? 0.5 : -0.35;
   if (normalized.endsWith("/_overview.md")) adjusted += prefersResearch ? 0.1 : -0.45;
@@ -110,7 +132,8 @@ export function scoreAnswerSource(
   adjusted += qualitySignalBoost(qualitySignals);
 
   const topicBoost = questionTokens(question).reduce((total, token) => total + (normalized.includes(token) ? 0.08 : 0), 0);
-  return adjusted + evidenceScore * 0.35 + Math.min(topicBoost, 0.4);
+  const evidenceWeight = evidenceScore >= 5 ? 0.7 : evidenceScore >= 3 ? 0.5 : 0.35;
+  return adjusted + evidenceScore * evidenceWeight + Math.min(topicBoost, 0.4);
 }
 
 function isProjectBoundResearch(project: string, normalizedMarkdownPath: string) {

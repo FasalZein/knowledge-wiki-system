@@ -31,11 +31,32 @@ describe("qmd query shaping", () => {
   });
 
   test("includes optional intent line before search lines", () => {
-    expect(buildStructuredHybridQuery("how does qmd fit", { intent: "Answer a question about project wiki-forge." })).toBe([
+    expect(buildStructuredHybridQuery("where do PRDs live", { intent: "Answer a question about project wiki-forge." })).toBe([
       "intent: Answer a question about project wiki-forge.",
-      "lex: how does qmd fit",
-      "vec: how does qmd fit",
+      "lex: where do PRDs live",
+      "vec: where do PRDs live",
     ].join("\n"));
+  });
+
+  test("emits hyde line for rationale queries", () => {
+    expect(buildStructuredHybridQuery("why did we choose qmd")).toBe([
+      "lex: why did we choose qmd",
+      "vec: why did we choose qmd",
+      "hyde: The answer is: did we choose qmd",
+    ].join("\n"));
+  });
+
+  test("emits hyde line for implementation queries", () => {
+    expect(buildStructuredHybridQuery("how does caching work")).toBe([
+      "lex: how does caching work",
+      "vec: how does caching work",
+      "hyde: The answer is: does caching work",
+    ].join("\n"));
+  });
+
+  test("does not emit hyde for location or general queries", () => {
+    const result = buildStructuredHybridQuery("where do PRDs live");
+    expect(result).not.toContain("hyde:");
   });
 });
 
@@ -50,21 +71,35 @@ describe("retrieval intent routing", () => {
     expect(classifyRetrievalIntent("compare the tradeoffs of qmd search vs query")).toBe("rationale");
   });
 
+  test("classifies implementation questions", () => {
+    expect(classifyRetrievalIntent("how does verification work")).toBe("implementation");
+    expect(classifyRetrievalIntent("show me the code for caching")).toBe("implementation");
+    expect(classifyRetrievalIntent("implementation of the query pipeline")).toBe("implementation");
+    expect(classifyRetrievalIntent("what does the cache layer do")).toBe("implementation");
+  });
+
+  test("classifies temporal questions", () => {
+    expect(classifyRetrievalIntent("what changed in the last week")).toBe("temporal");
+    expect(classifyRetrievalIntent("recent changes to retrieval")).toBe("temporal");
+  });
+
   test("leaves other questions as general", () => {
-    expect(classifyRetrievalIntent("how does verification work")).toBe("general");
+    expect(classifyRetrievalIntent("list all specs")).toBe("general");
   });
 
   test("routes general queries to bm25, not hybrid", () => {
-    // Only rationale queries should use the expensive hybrid path
-    expect(classifyRetrievalIntent("how does verification work")).not.toBe("rationale");
-    expect(classifyRetrievalIntent("what is the cache layer")).not.toBe("rationale");
+    // Only rationale/implementation queries should use the expensive hybrid path
+    expect(classifyRetrievalIntent("list all specs")).not.toBe("rationale");
+    expect(classifyRetrievalIntent("list all specs")).not.toBe("implementation");
   });
 
-  test("only rationale queries trigger hybrid retrieval", () => {
+  test("only rationale and implementation queries trigger hybrid retrieval", () => {
     expect(classifyRetrievalIntent("why did we choose qmd")).toBe("rationale");
     expect(classifyRetrievalIntent("compare BM25 vs vector search")).toBe("rationale");
+    expect(classifyRetrievalIntent("how does verification work")).toBe("implementation");
     // General and location should both avoid hybrid
-    expect(classifyRetrievalIntent("how does verification work")).not.toBe("rationale");
+    expect(classifyRetrievalIntent("list all specs")).not.toBe("rationale");
+    expect(classifyRetrievalIntent("list all specs")).not.toBe("implementation");
     expect(classifyRetrievalIntent("where do PRDs live")).not.toBe("rationale");
   });
 
@@ -80,8 +115,12 @@ describe("retrieval mode resolution", () => {
   });
 
   test("general queries resolve to bm25 mode", () => {
-    expect(resolveRetrievalMode("how does verification work")).toBe("bm25");
-    expect(resolveRetrievalMode("what is the cache layer")).toBe("bm25");
+    expect(resolveRetrievalMode("list all specs")).toBe("bm25");
+  });
+
+  test("implementation queries resolve to structured-hybrid when sdk hybrid unavailable", () => {
+    expect(resolveRetrievalMode("how does verification work")).toBe("structured-hybrid");
+    expect(resolveRetrievalMode("what does the cache layer do")).toBe("structured-hybrid");
   });
 
   test("rationale queries resolve to structured-hybrid when sdk hybrid unavailable", () => {
@@ -94,6 +133,7 @@ describe("retrieval mode resolution", () => {
     expect(resolveRetrievalMode("compare BM25 vs vector search", { sdkHybridAvailable: true })).toBe("sdk-hybrid");
     expect(resolveRetrievalMode("where do PRDs live", { sdkHybridAvailable: true })).toBe("sdk-hybrid");
     expect(resolveRetrievalMode("how does verification work", { sdkHybridAvailable: true })).toBe("sdk-hybrid");
+    expect(resolveRetrievalMode("list all specs", { sdkHybridAvailable: true })).toBe("sdk-hybrid");
   });
 
   test("--bm25 forces bm25 mode even when sdk hybrid available", () => {
