@@ -2,6 +2,14 @@ import { describe, expect, test } from "bun:test";
 import { buildPhaseSkillPacket, renderPhaseSkillPacket } from "../../src/forge/workflow/phase-skill-packet";
 
 describe("phase skill-chain packets", () => {
+  test("research phase packet requires research and wiki skills", () => {
+    const packet = buildPhaseSkillPacket("research", { project: "demo", featureName: "auth-patterns" });
+    expect(packet.phase).toBe("research");
+    expect(packet.requiredSkills).toEqual(["research", "wiki"]);
+    expect(packet.nextCommands[0]).toContain("wiki research scaffold");
+    expect(packet.artifactOwner).toBe("wiki");
+  });
+
   test("plan packet makes grill-with-docs and Forge the deterministic planning chain", () => {
     const packet = buildPhaseSkillPacket("plan", { project: "wiki-forge", featureName: "Workflow packets" });
 

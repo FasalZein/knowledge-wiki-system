@@ -66,11 +66,12 @@ Treat `phasePacket` from `wiki forge plan`, `wiki forge next`, and `wiki forge s
 The full lifecycle chain:
 
 ```
-plan → implement (TDD loop) → verify → review → close
+[research] → plan → implement (TDD loop) → verify → review → close
 ```
 
 | Phase | Skills | Gate |
 |-------|--------|------|
+| research | /research + /wiki | research findings filed |
 | plan | /grill-with-docs → /write-a-prd → /prd-to-slices | slices exist |
 | implement | /tdd | red+green evidence recorded for all behaviors |
 | verify | /forge | targeted verification passed |
@@ -80,6 +81,50 @@ plan → implement (TDD loop) → verify → review → close
 TDD is mandatory. Targeted verification, review, and close are not skippable. Passing tests alone do not close work.
 
 Use one `wiki forge plan` packet for planning context, PRD content, and slices. Then follow `wiki forge next/status`, the listed skill chain, evidence commands, review gate, and `wiki forge run`.
+
+## Full workflow
+
+The complete agent workflow including session management and interrupts:
+
+### Session start
+```
+wiki resume <project> --repo <path> --base <rev>
+```
+Loads the latest handover, runs a checkpoint, and prints orientation.
+The phase packet from the last active slice tells you where to pick up.
+
+### Feature lifecycle
+```
+[research] → plan (grill → prd → slices) → implement → verify → review → close
+```
+
+| Phase | Skill loaded | What happens | Gate to advance |
+|-------|-------------|--------------|-----------------|
+| research | /research + /wiki | Autonomous search, scrape, synthesize. File findings via `wiki research file`. | Findings filed in vault |
+| plan (1/3) | /grill-with-docs | Resolve domain language, challenge terms, record decisions. | Terms resolved |
+| plan (2/3) | /write-a-prd | Synthesize PRD with acceptance criteria. | PRD exists |
+| plan (3/3) | /prd-to-slices | Break into thin vertical tracer-bullet slices. | Slices released |
+| implement | /tdd | Ralph loop: RED→GREEN→commit, one behavior per iteration. | TDD evidence recorded |
+| verify | /forge | Run targeted verification against PRD criteria. | Verification passed |
+| review | /forge | Code review (can be subagent-driven). | Approved verdict |
+| close | /forge | Check gates, close the slice. | Slice status = done |
+
+### Interrupts
+- **/diagnose** — bug found mid-phase. Diagnose loop runs. Returns to interrupted phase after fix.
+- **/improve-codebase-architecture** — architecture friction found. Findings become new Forge-tracked work.
+
+### Session end
+```
+wiki handover <project> --repo <path> --json
+```
+Creates a structured handover with summary, next action, and the current phase packet for the next agent.
+
+### Phase detection
+`wiki forge status <project> <slice-id> --json` detects the current phase from evidence:
+- No TDD evidence → implement
+- TDD present, no verification → verify
+- Verified, no review → review
+- Reviewed → close
 
 ## Subagents and ownership
 

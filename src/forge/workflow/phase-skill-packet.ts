@@ -1,4 +1,4 @@
-export type PhaseSkillPacketPhase = "plan" | "implement" | "verify" | "review" | "close" | "improvement-review";
+export type PhaseSkillPacketPhase = "research" | "plan" | "implement" | "verify" | "review" | "close" | "improvement-review";
 
 export type WorkflowProfile = "feature" | "bugfix" | "research-wiki-only" | "standalone-engineering";
 
@@ -33,6 +33,8 @@ export type PhaseSkillPacket = {
 
 export function buildPhaseSkillPacket(phase: PhaseSkillPacketPhase, context: PhaseSkillPacketContext = {}): PhaseSkillPacket {
   switch (phase) {
+    case "research":
+      return buildResearchPacket(context);
     case "plan":
       return buildPlanPacket(context);
     case "implement":
@@ -67,6 +69,47 @@ export function renderPhaseSkillPacket(packet: PhaseSkillPacket): string {
     ...packet.nextCommands.map((command) => `- ${command}`),
     `Context discipline: ${packet.contextDiscipline}`,
   ].join("\n");
+}
+
+function buildResearchPacket(context: PhaseSkillPacketContext): PhaseSkillPacket {
+  const project = context.project ?? "<project>";
+  const featureName = context.featureName ?? "<topic>";
+  return {
+    kind: "phase-skill-packet",
+    phase: "research",
+    workflowProfile: "feature",
+    artifactOwner: "wiki",
+    allowedWrites: [
+      "research notes under projects/<project>/research/",
+      "source ingestion via wiki research ingest / wiki source ingest",
+      "wiki research file outputs",
+    ],
+    forbiddenWrites: [
+      "PRD or slice artifacts (those belong to plan phase)",
+      "source code changes",
+      "direct vault writes outside wiki CLI",
+    ],
+    subagentPolicy: {
+      allowed: true,
+      mode: "read-only",
+      guidance: "research subagents search, scrape, and summarize; filing goes through wiki CLI",
+    },
+    requiredSkills: ["research", "wiki"],
+    requiredOutputs: [
+      "research findings filed in vault",
+      "key decisions or constraints identified",
+    ],
+    forbiddenFallbacks: [
+      "do not start planning without filing research findings first",
+      "do not skip research when the user explicitly requested it",
+    ],
+    nextCommands: [
+      `wiki research scaffold ${featureName}`,
+      `wiki research file ${featureName} --project ${project} "<finding-title>"`,
+      `wiki research ingest ${featureName} <source-url> --project ${project}`,
+    ],
+    contextDiscipline: "Use /research skill for autonomous web search and synthesis. File findings through wiki CLI. Keep main context clean by delegating search to subagents.",
+  };
 }
 
 function buildPlanPacket(context: PhaseSkillPacketContext): PhaseSkillPacket {
