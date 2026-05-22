@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 
-const ROOT = "/Users/tothemoon/Dev/Code Forge/knowledge-wiki-system";
+const ROOT = resolve(import.meta.dir, "..");
 const AX_DIR = join(ROOT, "experiments", "ax-optimizer");
 
 function read(path: string) {

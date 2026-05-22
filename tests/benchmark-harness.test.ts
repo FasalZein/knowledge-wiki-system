@@ -12,10 +12,10 @@ describe("benchmark harness config", () => {
   });
 
   test("uses the expected maintenance benchmark commands", () => {
-    expect(DEFAULT_BENCH_COMMANDS).toEqual(["update-index", "maintain", "discover", "doctor", "gate", "drift-check", "bind", "verify-page"]);
+    expect(DEFAULT_BENCH_COMMANDS).toEqual(["update-index", "maintain", "discover", "doctor", "drift-check", "bind", "verify-page"]);
   });
 
   test("parses and normalizes maintenance benchmark commands", () => {
-    expect(parseCommandList("gate,update-index,gate,bind")).toEqual(["gate", "update-index", "bind"]);
+    expect(parseCommandList("bind,update-index,bind,discover")).toEqual(["bind", "update-index", "discover"]);
   });
 });

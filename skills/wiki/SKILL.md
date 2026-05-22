@@ -64,7 +64,8 @@ wiki search [--hybrid] <query...>                   # search vault
 
 For research: `wiki research file <topic> --project <project> <title>`
 
-All freshness/repair commands (checkpoint, maintain, doctor, refresh) are internal — driven by phase packets from `forge next`.
+All freshness/repair commands (`wiki checkpoint`, `wiki maintain`, doctor, refresh) are internal — driven by phase packets from `forge next`.
+Pages marked as generated (via frontmatter `source_of_truth: generated`) are owned by the pipeline; do not hand-edit them.
 
 ## Phase packet contract
 

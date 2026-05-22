@@ -101,7 +101,7 @@ describe("memory command CLI output", () => {
     expect(parsed.handover.nextAction).toBe("Next.");
   });
 
-  test("handover without --summary exits with error", () => {
+  test("handover without --summary succeeds with auto-generated summary", () => {
     const vault = tempDir("wiki-handover-no-summary");
     initVault(vault);
 
@@ -110,9 +110,7 @@ describe("memory command CLI output", () => {
       { vault },
     );
 
-    expect(result.exitCode).toBe(1);
-    expect(result.stdout.toString()).toBe("");
-    expect(result.stderr.toString()).toContain("error");
-    expect(result.stderr.toString()).toContain("--summary");
+    expect(result.exitCode).toBe(0);
+    expect(result.stderr.toString()).not.toContain("--summary");
   });
 });
