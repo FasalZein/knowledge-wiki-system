@@ -1,4 +1,3 @@
-export { syncProtocol, auditProtocol, syncProtocolForProject } from "./setup/index";
 export { obsidianCommand } from "./integrations/obsidian";
 export {
   scaffoldProject,

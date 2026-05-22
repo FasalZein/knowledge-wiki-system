@@ -1,5 +1,5 @@
 import { TEST_VERIFIED_LEVEL } from "../../constants";
-import type { ProjectBacklogFocus, ProjectTaskContext } from "../../shared/contracts/project-task-read-model";
+import type { ProjectTaskContext, ProjectWorkflowFocus } from "../../shared/contracts/project-task-read-model";
 import { type ForgePhase } from "../lifecycle/workflow-ledger";
 import { phaseRecommendation } from "./phase-commands";
 import { type ForgeTriage } from "./triage-types";
@@ -9,7 +9,7 @@ export type SteeringTaskRef =
   | null
   | undefined;
 
-export type WorkflowFocus = Pick<ProjectBacklogFocus, "activeTask" | "recommendedTask" | "warnings">;
+export type WorkflowFocus = Pick<ProjectWorkflowFocus, "activeTask" | "recommendedTask" | "warnings">;
 
 export type FailedForgeHandoff = {
   lastForgeRun?: string;

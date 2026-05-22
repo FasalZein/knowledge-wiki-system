@@ -3,7 +3,7 @@ import { VAULT_ROOT } from "../../../constants";
 import { projectRoot, safeMatter } from "../../../cli-shared";
 import { readText, exists, listDirs } from "../../../lib/fs";
 import { workspaceIndexPath, workspaceProjectsDashboardPath } from "../../../lib/structure";
-import { collectBacklogFocus } from "../backlog/collect";
+import { collectWorkflowFocus } from "../backlog/collect";
 import { collectStatusRow, loadLintingSnapshot } from "../.././verification";
 import { buildProjectPageIndex, collectProjectPageRows } from "./relationships";
 
@@ -94,7 +94,7 @@ async function collectWorkspaceProjectRows(projects: string[]): Promise<Workspac
 
 async function readWorkspaceProjectFocus(project: string) {
   try {
-    const focus = await collectBacklogFocus(project);
+  const focus = await collectWorkflowFocus(project);
     if (focus.activeTask) return `${focus.activeTask.id} ${focus.activeTask.title}`;
     if (focus.recommendedTask) return `next: ${focus.recommendedTask.id} ${focus.recommendedTask.title}`;
   } catch {}

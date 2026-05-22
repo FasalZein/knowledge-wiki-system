@@ -8,7 +8,7 @@ import { printJson, printLine } from "../../lib/cli-output";
 import {
   collectStaleIndexTargets,
   writeNavigationIndex,
-  collectBacklogFocus,
+  collectWorkflowFocus,
 } from "../../wiki/project-views";
 import {
   loadProjectSnapshot,
@@ -167,7 +167,7 @@ export async function collectMaintenancePlan(project: string, base: string, expl
     collectDiscoverSummary(project, explicitRepo, projectSnapshot),
     collectLintResult(project, lintingState),
     collectSemanticLintResult(project, lintingState),
-    collectBacklogFocus(project),
+    collectWorkflowFocus(project),
   ]);
   const actions: MaintenanceAction[] = [];
   if (focus.activeTask) actions.push({ kind: "active-task", scope: "slice", message: `${focus.activeTask.id} ${focus.activeTask.title} (plan=${focus.activeTask.planStatus}, test-plan=${focus.activeTask.testPlanStatus})` });

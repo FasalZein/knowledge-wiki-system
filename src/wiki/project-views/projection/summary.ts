@@ -4,7 +4,7 @@ import { projectRoot, requireValue, safeMatter } from "../../../cli-shared";
 import { readText } from "../../../lib/fs";
 import { collectStatusRow, collectVerifySummary, loadLintingSnapshot } from "../.././verification";
 import { collectDriftSummary } from "../../../health/drift/index";
-import { collectBacklog, collectBacklogFocus } from "../backlog";
+import { collectBacklog, collectWorkflowFocus } from "../backlog";
 import { resolveDefaultBase } from "../../../git-utils";
 import { printJson, printLine } from "../../../lib/cli-output";
 
@@ -67,7 +67,7 @@ async function collectSummary(project: string, explicitRepo?: string) {
   let drift = { fresh: 0, stale: 0, unknown: 0, deleted: 0, renamed: 0 };
   try { const d = await collectDriftSummary(project, explicitRepo, lintingSnapshot); drift = { fresh: d.fresh, stale: d.stale, unknown: d.unknown, deleted: d.deleted, renamed: d.renamed }; } catch {}
   const backlog = await collectBacklog(project);
-  const focus = await collectBacklogFocus(project, backlog);
+  const focus = await collectWorkflowFocus(project, backlog);
   const activeWork = backlog.sections["In Progress"] ?? []; // desloppify:ignore EMPTY_ARRAY_FALLBACK
   const topTodo = (backlog.sections["Todo"] ?? []).slice(0, 5); // desloppify:ignore EMPTY_ARRAY_FALLBACK
   const base = await resolveDefaultBase(project, explicitRepo);

@@ -24,7 +24,7 @@ export type ProjectTaskContext = {
   blockedBy: string[];
 };
 
-export type ProjectBacklogFocus = {
+export type ProjectWorkflowFocus = {
   project: string;
   activeTask: ProjectTaskContext | null;
   recommendedTask: ProjectTaskContext | null;

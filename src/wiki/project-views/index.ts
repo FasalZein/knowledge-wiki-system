@@ -3,10 +3,10 @@ export {
   collectBacklog,
   collectBacklogView,
   collectTaskContextForId,
-  collectBacklogFocus,
+  collectWorkflowFocus,
   detectTaskDocState,
 } from "./backlog/index";
-export type { BacklogTaskContext, BacklogFocus } from "./backlog/index";
+export type { BacklogTaskContext, WorkflowFocus } from "./backlog/index";
 export { slugify } from "./planning/index";
 export { dependencyGraph } from "./graph";
 export { updateIndex, writeProjectIndex, collectStaleIndexTargets, writeNavigationIndex, writeNamedNavigationTargets } from "./index-log";

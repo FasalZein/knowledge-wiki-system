@@ -46,6 +46,8 @@ Use this skill for knowledge repository work: vault root orientation, retrieval,
 
 The wiki vault is not assumed to be the current repository. Resolve it through `wiki config --effective --repo <path>`, `wiki init <project> --repo <path>`, or `wiki resume <project> --repo <path> --base HEAD`.
 
+`wiki init <project> --repo <path>` is the single initialization command. It creates `wiki.config.jsonc`, generates `AGENTS.md` and `CLAUDE.md` with the managed orientation block, and preserves any local notes below the managed block. Re-running init refreshes the orientation block idempotently.
+
 Do not create `projects/`, `wiki/`, or `forge/` folders under the repo just because the user says wiki or forge. Project memory belongs under `$KNOWLEDGE_VAULT_ROOT/projects/<project>/` unless the configured vault is explicitly the repository.
 
 Project research goes under `projects/<project>/research/`. Global research is only for reusable cross-project topics.

@@ -21,8 +21,8 @@ import {
   normalizeTableSpacing,
 } from "../../../module-format";
 import { writeProjectIndex } from "../../project-views";
-import { syncProtocolForProject } from "./index";
 import { printJson, printLine } from "../../../lib/cli-output";
+import { initCommand } from "../../config";
 
 export async function scaffoldProject(project: string | undefined) {
   requireValue(project, "project");
@@ -70,7 +70,7 @@ export async function onboardProject(args: string[]) {
     await mkdirIfMissing(projectSpecsDir(options.project));
     await writeText(outputPath, await renderOnboardingPlan(options.project, options.repo));
     printLine(`created ${relative(VAULT_ROOT, outputPath)}`);
-    await syncProtocolForProject(options.project, options.repo);
+    await initCommand([options.project, "--repo", options.repo]);
   }
   printLine(`onboarded ${options.project} scaffold in ${relative(VAULT_ROOT, projectRoot(options.project))}`);
 }

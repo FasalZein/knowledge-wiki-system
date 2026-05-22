@@ -3,8 +3,8 @@ import { resolveRepoPath, readVerificationLevel } from "../../lib/verification";
 import { projectPrdsDir, projectTaskHubPath, projectTaskPlanPath, projectTaskTestPlanPath } from "../../lib/structure";
 import { extractVerificationSpecsFromTestPlan } from "../../shared/verification/specs";
 import {
-  collectBacklogFocus,
   collectTaskContextForId,
+  collectWorkflowFocus,
   detectTaskDocState,
 } from "../../wiki/project-views";
 import { buildForgeSteering } from "../steering/packet";
@@ -20,7 +20,7 @@ import { buildForgeTriage } from "./triage";
 
 export async function collectForgeStatus(project: string, sliceId: string, repo?: string) {
   const [focus, context, hub, plan, testPlan, decisionRefs] = await Promise.all([
-    collectBacklogFocus(project),
+    collectWorkflowFocus(project),
     collectTaskContextForId(project, sliceId),
     readMatterDoc(projectTaskHubPath(project, sliceId)),
     readMatterDoc(projectTaskPlanPath(project, sliceId)),

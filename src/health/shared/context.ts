@@ -4,7 +4,7 @@ import { projectRoot, assertExists, safeMatter } from "../../cli-shared";
 import { readText } from "../../lib/fs";
 import { readVerificationLevel, resolveRepoPath, assertGitRepo, gitDiffSummary, parseUpdatedDate } from "../../lib/verification";
 import { walkMarkdown } from "../../lib/vault";
-import { collectBacklogFocus } from "../../wiki/project-views";
+import { collectWorkflowFocus } from "../../wiki/project-views";
 import { gitChangedFiles, bindingMatchesFile, gitLastShaForPath, worktreeChangedFiles, worktreeModifiedAt, parseEntryUpdated } from "../../git-utils";
 import { listCodeFiles, listRepoMarkdownDocs, readCodePaths } from "../../wiki/protocol/discovery/index";
 import { collectChangedTestHealth, isCodeFile } from "../test-health";
@@ -205,7 +205,7 @@ export async function collectRefreshFromWorktree(project: string, explicitRepo?:
   const state = snapshot ?? await loadProjectSnapshot(project, explicitRepo);
   const changedFiles = await worktreeChangedFiles(state.repo);
   const changedFileSet = new Set(changedFiles);
-  const focus = await collectBacklogFocus(project);
+  const focus = await collectWorkflowFocus(project);
   const activeTaskId = focus.activeTask?.id ?? null;
   const actionableSliceIds = new Set(focus.inProgress.map((task) => task.id));
   const activeSliceEntry = activeTaskId

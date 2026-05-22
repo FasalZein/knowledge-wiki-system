@@ -51,8 +51,11 @@ describe("shared contracts", () => {
     const forgeSteeringTriage = readRepoFile("src/forge/steering/triage.ts");
 
     expect(sharedProjectTaskReadModel).toContain("export type ProjectTaskContext");
-    expect(sharedProjectTaskReadModel).toContain("export type ProjectBacklogFocus");
+    expect(sharedProjectTaskReadModel).toContain("export type ProjectWorkflowFocus");
+    expect(sharedProjectTaskReadModel).not.toContain("export type ProjectBacklogFocus");
     expect(wikiBacklogCollector).toContain("ProjectTaskContext");
+    expect(wikiBacklogCollector).toContain("collectWorkflowFocus");
+    expect(wikiBacklogCollector).not.toContain("collectBacklogFocus");
     expect(forgeSteeringTriage).toContain("../../shared/contracts/project-task-read-model");
   });
 });

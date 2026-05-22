@@ -59,8 +59,8 @@ describe("wiki config init/validate/explain", () => {
     expect(output).toContain(`Repo root: ${repo}`);
     expect(output).toContain(`Knowledge vault root: ${vault}`);
     expect(output).toContain(`Project wiki root: ${join(vault, "projects", "demo")}`);
-    expect(output).toContain("Do not create repo-local `projects/`, `wiki/`, or `forge/` folders");
-    expect(output).toContain("wiki resume demo --repo");
+    expect(output).toContain("wrote AGENTS.md");
+    expect(output).toContain("wrote CLAUDE.md");
     expect(existsSync(join(repo, "projects"))).toBe(false);
     expect(existsSync(join(repo, "wiki"))).toBe(false);
     expect(existsSync(join(repo, "forge"))).toBe(false);

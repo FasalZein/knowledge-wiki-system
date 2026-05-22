@@ -5,14 +5,14 @@ import { agentNamesEqual, readProjectAgents } from "../../../lib/agents";
 import { hasSliceDocScaffoldPlaceholders } from "../../../lib/slices/placeholders";
 import { emptyParsedBacklog, optionalBacklogPathFor, readNormalizedText, parseBacklog } from "./io";
 import type { BacklogItem } from "./io";
-import type { ProjectBacklogFocus, ProjectTaskContext, ProjectTaskDocState } from "../../../shared/contracts/project-task-read-model";
+import type { ProjectTaskContext, ProjectTaskDocState, ProjectWorkflowFocus } from "../../../shared/contracts/project-task-read-model";
 import { relative } from "node:path";
 import { VAULT_ROOT } from "../../../constants";
 import { readSliceSummary } from "../../slices";
 
 export type TaskDocState = ProjectTaskDocState;
 export type BacklogTaskContext = ProjectTaskContext;
-export type BacklogFocus = ProjectBacklogFocus;
+export type WorkflowFocus = ProjectWorkflowFocus;
 
 export async function collectBacklog(project: string) {
   const backlogPath = await optionalBacklogPathFor(project);
@@ -63,7 +63,7 @@ export async function collectBacklogView(project: string, assignee?: string) {
   return { project, assignee: assignee ?? null, knownAgents: await readProjectAgents(project), sections, blocked };
 }
 
-export async function collectBacklogFocus(project: string, preloadedBacklog?: Awaited<ReturnType<typeof collectBacklog>>): Promise<BacklogFocus> {
+export async function collectWorkflowFocus(project: string, preloadedBacklog?: Awaited<ReturnType<typeof collectBacklog>>): Promise<WorkflowFocus> {
   const backlog = preloadedBacklog ?? await collectBacklog(project);
   const inProgress = backlog.sections["In Progress"] ?? []; // desloppify:ignore EMPTY_ARRAY_FALLBACK
   const todo = backlog.sections["Todo"] ?? []; // desloppify:ignore EMPTY_ARRAY_FALLBACK

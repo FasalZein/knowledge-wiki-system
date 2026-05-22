@@ -51,7 +51,7 @@ export function buildCanonicalProtocolSource(project: string, scope: ProtocolSco
       "Use `/forge` for non-trivial implementation work.",
       "Use `/wiki` for retrieval, refresh, drift, verification, and closeout review.",
       "If slash-skill aliases are unavailable, run the equivalent `wiki` CLI lifecycle directly.",
-      "Use `wiki init <project> --repo <path>` for repo/vault orientation; AGENTS.md and CLAUDE.md updates are wiki-owned internals, not operator commands.",
+      "Run `wiki init <project> --repo <path>` to create `wiki.config.jsonc`, `AGENTS.md`, and `CLAUDE.md`. Re-running refreshes the orientation block.",
     ],
     skillRoutingLines: [
       "MANDATORY: invoke `/forge` and `/wiki` skills BEFORE any file changes. No exceptions.",

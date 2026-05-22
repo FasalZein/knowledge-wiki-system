@@ -43,6 +43,8 @@ Only 7 commands exist for agents. Everything else is automated by phase packets.
 wiki resume <project> --repo <path> --base <rev>    # start session
 wiki forge next <project> --json                    # get next action
 wiki forge plan <project> <feature> --scaffold --json  # scaffold artifacts
+wiki forge plan <project> <feature> --plan-answer-file <path>  # submit plan answer when packet asks
+wiki forge plan <project> <feature> --create-artifacts  # create artifacts when packet asks
 wiki forge run <project> [slice-id] --repo <path>   # execute slice
 wiki handover <project> --repo <path> --json        # end session
 wiki ask <project> <question...>                    # retrieve knowledge
@@ -95,17 +97,17 @@ The phase packet from the last active slice tells you where to pick up.
 [research] → plan (grill → prd → slices) → implement → verify → review → close → [improve]
 ```
 
-| Phase | Skill loaded | What happens | Command | Gate |
-|-------|-------------|--------------|---------|------|
-| research | /research + /wiki | Web search, scrape, synthesize | `wiki research file <topic> --project <p> "<title>"` | Findings filed in vault |
-| plan (1/3) | /grill-with-docs | Resolve domain language, challenge terms | `wiki forge grill record <project>` | Terms resolved |
-| plan (2/3) | /write-a-prd | Synthesize PRD with acceptance criteria | `wiki forge plan <p> <feat> --scaffold` | PRD exists |
-| plan (3/3) | /prd-to-slices | Break into thin vertical slices | `wiki forge plan <p> <feat> --create-artifacts` | Slices released |
-| implement | /tdd | Ralph loop: RED→GREEN→commit per behavior | `wiki forge tdd cycle <p> <slice> --test <path> ...` | TDD evidence |
-| verify | /forge | Targeted verification against PRD criteria | `wiki forge evidence <p> <slice> verify --command "<cmd>"` | Verification passed |
-| review | /forge (isolated subagent) | Review in SEPARATE context — never self-review | `wiki forge review record <p> <slice> --verdict approved --reviewer codex` | Approved verdict |
-| close | /forge | Check all gates, close the slice | `wiki forge check <p> <slice>` then `wiki forge close <p> <slice>` | Slice done |
-| improve | /improve-codebase-architecture + /desloppify | Post-close quality pass | `wiki forge improve <project> --json` | Findings filed as follow-up work |
+| Phase | Skill loaded | What happens | Agent action | Gate |
+|-------|-------------|--------------|--------------|------|
+| research | /research + /wiki | Web search, scrape, synthesize | File findings through Wiki when research is requested | Findings filed in vault |
+| plan (1/3) | /grill-with-docs | Resolve domain language, challenge terms | Follow `wiki forge next` packet; write an agent-authored plan-answer input | Terms resolved |
+| plan (2/3) | /write-a-prd | Synthesize PRD with acceptance criteria | Keep PRD content in the plan-answer input | PRD content exists |
+| plan (3/3) | /prd-to-slices | Break into thin vertical slices | Run packet-provided `wiki forge plan ... --plan-answer-file` / `--create-artifacts` commands | Draft slice artifacts created |
+| implement | /tdd | RED→GREEN per behavior | Follow packet commands or `wiki forge run`; do not choose internal TDD commands manually | TDD evidence |
+| verify | /forge | Targeted verification against PRD criteria | Follow packet commands or `wiki forge run` | Verification passed |
+| review | /forge (isolated subagent) | Review in SEPARATE context — never self-review | Spawn isolated review when packet requires it | Approved verdict |
+| close | /forge | Check all gates, close the slice | Follow packet commands or `wiki forge run` | Slice done |
+| improve | /improve-codebase-architecture + /desloppify | Post-close quality pass | Use only after Forge reports improvement work | Findings filed as follow-up work |
 
 ### Interrupts
 - **/diagnose** — bug found mid-phase. Diagnose loop runs (feedback loop → reproduce → hypothesise → instrument → fix). Returns to interrupted phase.
@@ -127,6 +129,8 @@ Creates a structured handover with summary, next action, and the current phase p
 ## Subagents and ownership
 
 Use subagents only after the plan identifies non-overlapping work and a safe lifecycle ownership model. File non-overlap alone is not enough. There is one active mutating slice per vault. Never work around the active-slice invariant.
+
+Internal lifecycle commands such as `wiki forge start`, `wiki forge tdd`, `wiki forge evidence`, `wiki forge review`, `wiki forge check`, `wiki forge close`, `wiki checkpoint`, and `wiki maintain` are not commands agents should independently choose. Run them only when they appear in a phase packet, CLI recovery prompt, or explicit human instruction.
 
 ## Failure handling
 

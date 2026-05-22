@@ -3,6 +3,9 @@ import { dirname, join } from "node:path";
 import { loadConfigDetailed, projectConfigPath, type ConfigLeaf, type ResolvedConfig } from "../../lib/config";
 import { printError, printJson, printLine } from "../../lib/cli-output";
 import { VAULT_ROOT } from "../../constants";
+import { nowIso } from "../../cli-shared";
+import { exists, readText } from "../../lib/fs";
+import { END_MARKER, PROTOCOL_FILES, renderProtocolSurface, type ProtocolScope } from "../protocol/source/index";
 
 export async function initCommand(args: string[]): Promise<void> {
   const project = args[0];
@@ -18,15 +21,32 @@ export async function initCommand(args: string[]): Promise<void> {
     printLine(`config exists ${configPath}`);
   }
 
+  const scope: ProtocolScope = { path: ".", scope: "root" };
+  for (const file of PROTOCOL_FILES) {
+    const filePath = join(repo, file);
+    const current = await exists(filePath) ? await readText(filePath) : "";
+    const next = renderProtocolSurface(project, scope, { updated: readOrientationUpdated(current) ?? nowIso() });
+    const remainder = current ? extractRemainder(current) : "";
+    const output = `${next}${remainder ? `\n\n${remainder.trimStart()}` : ""}`.trimEnd() + "\n";
+    const changed = output !== current;
+    if (changed) writeFileSync(filePath, output, "utf8");
+    printLine(`${changed ? "wrote" : "ok"} ${file}`);
+  }
+
   printLine(`wiki init: ${project}`);
   printLine(`Repo root: ${repo}`);
   printLine(`Knowledge vault root: ${VAULT_ROOT}`);
   printLine(`Project wiki root: ${join(VAULT_ROOT, "projects", project)}`);
-  printLine("Do not create repo-local `projects/`, `wiki/`, or `forge/` folders unless this repo is the configured Knowledge vault.");
-  printLine("Next commands:");
-  printLine(`  wiki resume ${project} --repo ${JSON.stringify(repo)} --base HEAD`);
-  printLine(`  wiki forge next ${project} --repo ${JSON.stringify(repo)}`);
-  printLine(`  wiki config --effective --repo ${JSON.stringify(repo)}`);
+}
+
+function readOrientationUpdated(content: string): string | null {
+  return /^updated:\s*['"]?([^'"\n]+)['"]?\s*$/mu.exec(content)?.[1]?.trim() ?? null;
+}
+
+function extractRemainder(content: string) {
+  const end = content.indexOf(END_MARKER);
+  if (end < 0) return content.trimStart();
+  return content.slice(end + END_MARKER.length).trimStart();
 }
 
 export async function configCommand(args: string[]): Promise<void> {
