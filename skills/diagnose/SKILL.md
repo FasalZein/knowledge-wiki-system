@@ -1,6 +1,11 @@
 ---
 name: diagnose
 description: Disciplined diagnosis loop for bugs and performance regressions. Use when debugging failures, broken behavior, crashes, or slow paths.
+when_to_use: >
+  Triggered by: diagnose, debug, bug, crash, regression, broken, failing,
+  root cause, investigate failure, performance issue, slow, error.
+  Also trigger when the user reports something broken or wants systematic
+  debugging.
 ---
 
 <skill_context>

@@ -1,6 +1,10 @@
 ---
 name: tdd
 description: Behavior-first red-green-refactor testing. Use when building features, fixing bugs, or needing integration tests.
+when_to_use: >
+  Triggered by: TDD, test-driven, red green, write tests, failing test,
+  test first, behavior test, integration test, test plan. Also trigger
+  when the user wants tests before implementation or asks for TDD workflow.
 ---
 
 <skill_context>

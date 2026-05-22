@@ -1,6 +1,11 @@
 ---
 name: improve-codebase-architecture
 description: Find deepening refactors that improve leverage, locality, and tests. Use when reviewing architecture, seams, modules, or coupling.
+when_to_use: >
+  Triggered by: architecture, refactor, coupling, modules, seams, leverage,
+  code organization, dead code, improve architecture, restructure, DDD,
+  domain-driven. Also trigger when the user wants to improve code structure
+  or find high-leverage refactoring opportunities.
 ---
 
 <skill_context>

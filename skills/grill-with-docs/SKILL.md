@@ -1,6 +1,11 @@
 ---
 name: grill-with-docs
 description: Stress-test plans against domain language and ADRs. Use when sharpening terminology, validating plans, or recording architecture decisions.
+when_to_use: >
+  Triggered by: grill, ADR, domain language, terminology, architecture
+  decision, stress-test plan, challenge plan, validate plan, glossary,
+  context map. Also trigger when the user wants to validate naming,
+  challenge a design decision, or record an ADR.
 ---
 
 <skill_context>

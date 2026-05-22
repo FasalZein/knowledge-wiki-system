@@ -1,6 +1,11 @@
 ---
 name: prd-to-slices
 description: Break PRDs into tracer-bullet Forge slices. Use when converting plans, specs, or PRDs into implementation slices.
+when_to_use: >
+  Triggered by: slices, break into slices, slice breakdown, tracer bullet,
+  implementation slices, PRD to slices, split into tasks, decompose feature,
+  vertical slices, thin slices. Also trigger when the user wants to break
+  a PRD or plan into implementable slices.
 ---
 
 <skill_context>

@@ -1,6 +1,11 @@
 ---
 name: write-a-prd
 description: Synthesize current context into a Forge PRD. Use when the user wants a PRD, product spec, or plan captured for delivery.
+when_to_use: >
+  Triggered by: PRD, product requirements, spec, write a PRD, product spec,
+  requirements document, acceptance criteria, feature spec, scope document.
+  Also trigger when the user wants to capture requirements, define acceptance
+  criteria, or write a product specification.
 ---
 
 <skill_context>
