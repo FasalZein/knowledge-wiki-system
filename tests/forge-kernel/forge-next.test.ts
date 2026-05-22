@@ -178,12 +178,12 @@ describe("forge next projection", () => {
       phasePacket: {
         kind: "phase-skill-packet",
         phase: "plan",
-        requiredSkills: ["grill-with-docs", "forge"],
+        requiredSkills: ["grill-with-docs", "write-a-prd", "prd-to-slices", "forge"],
       },
       source: "canonical-records",
     });
     expect(renderForgeNextText(draftProjection)).toContain("wiki-forge: continue planning session Safer deploy");
-    expect(renderForgeNextText(draftProjection)).toContain("Required skills: /grill-with-docs -> /forge");
+    expect(renderForgeNextText(draftProjection)).toContain("Required skills: /grill-with-docs -> /write-a-prd -> /prd-to-slices -> /forge");
 
     expect(evaluateForgeNext({
       project: "wiki-forge",

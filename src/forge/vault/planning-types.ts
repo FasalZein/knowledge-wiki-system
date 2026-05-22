@@ -1,4 +1,4 @@
-export type PlanningSkill = "plan" | "torpathy" | "grill-with-docs" | "grill-me";
+export type PlanningSkill = "torpathy" | "grill-with-docs" | "grill-me";
 
 export type PlanningAnswer = {
   readonly id: string;

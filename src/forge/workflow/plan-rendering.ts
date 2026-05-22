@@ -9,7 +9,7 @@ type PlanningSessionRequiredPacket = {
   readonly gate: "planning-session-required";
   readonly canCreatePrd: false;
   readonly canCreateSlices: false;
-  readonly requiredSequence: readonly ["plan", "prd-candidate", "slice-breakdown"];
+  readonly requiredSequence: readonly ["grill-context", "prd-candidate", "slice-breakdown"];
   readonly requiredSkills: readonly ["forge", "grill-with-docs", "write-a-prd", "prd-to-slices"];
   readonly supportsMultiplePrds: true;
   readonly phasePacket: PhaseSkillPacket;
@@ -17,7 +17,7 @@ type PlanningSessionRequiredPacket = {
   readonly session: PlanningSession | null;
   readonly nextQuestion: {
     readonly id: "plan-scope-boundary";
-    readonly skill: "plan";
+    readonly skill: "grill-with-docs";
     readonly question: string;
     readonly recommendation: string;
   };
@@ -46,7 +46,7 @@ function buildPlanningSessionRequiredPacket(project: string, featureName: string
     gate: "planning-session-required",
     canCreatePrd: false,
     canCreateSlices: false,
-    requiredSequence: ["plan", "prd-candidate", "slice-breakdown"],
+    requiredSequence: ["grill-context", "prd-candidate", "slice-breakdown"],
     requiredSkills: ["forge", "grill-with-docs", "write-a-prd", "prd-to-slices"],
     supportsMultiplePrds: true,
     phasePacket: buildPhaseSkillPacket("plan", { project, featureName }),
@@ -54,7 +54,7 @@ function buildPlanningSessionRequiredPacket(project: string, featureName: string
     session,
     nextQuestion: {
       id: "plan-scope-boundary",
-      skill: "plan",
+      skill: "grill-with-docs",
       question: "What precise user-visible outcome should the first PRD under this feature deliver, and what is explicitly out of scope?",
       recommendation: "Answer once with the user-visible outcome, non-goals, context/decisions, PRD acceptance criteria, and initial slice breakdown; Forge will fan that plan into wiki/Forge artifacts.",
     },

@@ -53,8 +53,8 @@ export function createPlanningSessionAggregate(context: PlanningSessionAggregate
     recordPlan(input) {
       return recordPlanningAnswer({
         ...base,
-        skill: "plan",
-        answerId: input.answerId ?? "plan",
+        skill: "grill-with-docs",
+        answerId: input.answerId ?? "context-and-decisions",
         response: input.response,
         ...(input.recommendation ? { recommendation: input.recommendation } : {}),
       });

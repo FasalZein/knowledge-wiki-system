@@ -29,8 +29,8 @@ export async function forgePlanCommand(args: string[]): Promise<void> {
     const session = await recordPlanningAnswer({
       project: parsed.project,
       featureName: parsed.featureName,
-      skill: "plan",
-      answerId: "plan",
+      skill: "grill-with-docs",
+      answerId: "context-and-decisions",
       response: parsed.response,
     });
     for (const prd of parsed.prds) {
@@ -195,7 +195,7 @@ function parsePlanArgs(args: readonly string[]): ParsedPlanArgs {
       action: "answer",
       answerId,
       response,
-      skill: parsePlanningSkill(readFlagValue(args, "--skill") ?? "plan"),
+      skill: parsePlanningSkill(readFlagValue(args, "--skill") ?? "grill-with-docs"),
       recommendation: readFlagValue(args, "--recommendation"),
       prdName: readFlagValue(args, "--prd"),
     };
@@ -208,8 +208,8 @@ function parsePlanArgs(args: readonly string[]): ParsedPlanArgs {
 }
 
 function parsePlanningSkill(value: string): PlanningSkill {
-  if (value === "plan" || value === "torpathy" || value === "grill-with-docs" || value === "grill-me") return value;
-  if (value === "domain-model") return "grill-with-docs";
+  if (value === "torpathy" || value === "grill-with-docs" || value === "grill-me") return value;
+  if (value === "plan" || value === "domain-model") return "grill-with-docs";
   throw new Error(`invalid planning skill: ${value}`);
 }
 
@@ -229,7 +229,7 @@ type ConvenienceAnswer = {
 
 function readConvenienceAnswer(args: readonly string[]): ConvenienceAnswer | null {
   const plan = readFlagOrFile(args, "--plan-answer", "--plan-answer-file");
-  if (plan !== undefined) return { answerId: "plan", skill: "plan", response: plan };
+  if (plan !== undefined) return { answerId: "context-and-decisions", skill: "grill-with-docs", response: plan };
 
   const torpathy = readFlagOrFile(args, "--torpathy-answer", "--torpathy-answer-file");
   if (torpathy !== undefined) return { answerId: "torpathy-boundary", skill: "torpathy", response: torpathy };

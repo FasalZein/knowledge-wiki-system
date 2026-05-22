@@ -31,7 +31,7 @@ export function renderFeatureBody(session: PlanningSession): string {
 }
 
 export function renderPrdBody(session: PlanningSession, prd: PlanningPrdCandidate): string {
-  const planAnswers = session.answers.filter((answer) => answer.skill === "plan" || (answer.skill === "grill-me" && answer.prdName === prd.name));
+  const planAnswers = session.answers.filter((answer) => answer.skill === "grill-with-docs" || (answer.skill === "grill-me" && answer.prdName === prd.name));
   return [
     `# ${prd.name}`,
     "",

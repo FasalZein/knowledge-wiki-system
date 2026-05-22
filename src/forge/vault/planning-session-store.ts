@@ -134,12 +134,10 @@ export async function createPlanningArtifacts(input: PlanningArtifactsInput): Pr
 }
 
 export function evaluatePlanningSessionGate(session: PlanningSession | null): PlanningSessionGate {
-  if (!session) return { status: "blocked", missing: ["plan-answer", "prd-candidate", "slice-breakdown"] };
+  if (!session) return { status: "blocked", missing: ["grill-context", "prd-candidate", "slice-breakdown"] };
   const missing: string[] = [];
-  const hasUnifiedPlan = session.answers.some((answer) => answer.skill === "plan");
-  const hasLegacyPlanInputs = session.answers.some((answer) => answer.skill === "torpathy")
-    && session.answers.some((answer) => answer.skill === "grill-with-docs");
-  if (!hasUnifiedPlan && !hasLegacyPlanInputs) missing.push("plan-answer");
+  const hasGrill = session.answers.some((answer) => answer.skill === "grill-with-docs");
+  if (!hasGrill) missing.push("grill-context");
   if (session.prds.length === 0) missing.push("prd-candidate");
   for (const prd of session.prds) {
     if (prd.slices.length === 0) missing.push(`slice-breakdown:${prd.name}`);
@@ -230,9 +228,10 @@ function normalizePlanningAnswer(value: unknown): PlanningAnswer[] {
   const record = value as Record<string, unknown>;
   if (typeof record.id !== "string" || typeof record.response !== "string" || typeof record.recordedAt !== "string") return [];
   if (record.skill !== "plan" && record.skill !== "torpathy" && record.skill !== "grill-with-docs" && record.skill !== "domain-model" && record.skill !== "grill-me") return [];
+  const normalizedSkill: PlanningSkill = (record.skill === "plan" || record.skill === "domain-model") ? "grill-with-docs" : record.skill as PlanningSkill;
   return [{
     id: record.id,
-    skill: record.skill === "domain-model" ? "grill-with-docs" : record.skill,
+    skill: normalizedSkill,
     response: record.response,
     ...(typeof record.recommendation === "string" ? { recommendation: record.recommendation } : {}),
     ...(typeof record.prdName === "string" ? { prdName: record.prdName } : {}),

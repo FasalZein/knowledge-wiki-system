@@ -135,23 +135,25 @@ function buildPlanPacket(context: PhaseSkillPacketContext): PhaseSkillPacket {
       mode: "read-only",
       guidance: "planning/scout subagents may gather context; Forge artifact creation remains parent/kernel-owned",
     },
-    requiredSkills: ["grill-with-docs", "forge"],
+    requiredSkills: ["grill-with-docs", "write-a-prd", "prd-to-slices", "forge"],
     requiredOutputs: [
-      "resolved context and decisions",
-      "feature",
-      "PRD",
-      "slices",
+      "resolved context and decisions (from /grill-with-docs)",
+      "feature and PRD (from /write-a-prd)",
+      "slices (from /prd-to-slices)",
     ],
     forbiddenFallbacks: [
-      "do not create PRDs or slices without resolved planning context",
-      "do not skip PRD or slice creation unless Forge reports an audited skip reason",
+      "do not write a PRD without first grilling — load /grill-with-docs and resolve domain language",
+      "do not create slices without a PRD with acceptance criteria",
+      "do not skip any planning step unless Forge reports an audited skip reason",
     ],
     nextCommands: [
-      `wiki forge plan ${project} ${quoteFeatureName(featureName)} --plan-answer-file <path>`,
-      `wiki forge plan ${project} ${quoteFeatureName(featureName)} --complete-session`,
-      `wiki forge plan ${project} ${quoteFeatureName(featureName)} --create-artifacts`,
+      "Step 1 — GRILL: Load /grill-with-docs. Challenge terminology, resolve decisions, record with: wiki forge grill record " + project,
+      "Step 2 — PRD: Load /write-a-prd. Write PRD with acceptance criteria into plan-answer file",
+      "Step 3 — SLICES: Load /prd-to-slices. Break PRD into vertical slices, then run:",
+      `  wiki forge plan ${project} ${quoteFeatureName(featureName)} --plan-answer-file <path>`,
+      `  wiki forge plan ${project} ${quoteFeatureName(featureName)} --create-artifacts`,
     ],
-    contextDiscipline: "Read only the documents needed to resolve terms, boundaries, decisions, PRD criteria, and slice breakdown.",
+    contextDiscipline: "Follow the 3-step sequence: grill → PRD → slices. Each step loads its own skill. Do not skip grill.",
   };
 }
 

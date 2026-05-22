@@ -24,20 +24,20 @@ describe("Forge plan", () => {
       gate: "planning-session-required",
       canCreatePrd: false,
       canCreateSlices: false,
-      requiredSequence: ["plan", "prd-candidate", "slice-breakdown"],
+      requiredSequence: ["grill-context", "prd-candidate", "slice-breakdown"],
       requiredSkills: ["forge", "grill-with-docs", "write-a-prd", "prd-to-slices"],
       phasePacket: {
         kind: "phase-skill-packet",
         phase: "plan",
-        requiredSkills: ["grill-with-docs", "forge"],
-        requiredOutputs: expect.arrayContaining(["resolved context and decisions", "feature", "PRD", "slices"]),
+        requiredSkills: ["grill-with-docs", "write-a-prd", "prd-to-slices", "forge"],
+        requiredOutputs: expect.arrayContaining(["resolved context and decisions (from /grill-with-docs)"]),
       },
       supportsMultiplePrds: true,
-      missing: ["plan-answer", "prd-candidate", "slice-breakdown"],
+      missing: ["grill-context", "prd-candidate", "slice-breakdown"],
       session: null,
       nextQuestion: {
         id: "plan-scope-boundary",
-        skill: "plan",
+        skill: "grill-with-docs",
         question: "What precise user-visible outcome should the first PRD under this feature deliver, and what is explicitly out of scope?",
         recommendation: "Answer once with the user-visible outcome, non-goals, context/decisions, PRD acceptance criteria, and initial slice breakdown; Forge will fan that plan into wiki/Forge artifacts.",
       },
@@ -83,7 +83,7 @@ describe("Forge plan", () => {
 
     const plan = runWiki(["forge", "plan", "demo", "safer deploy", "--answer", "plan", "--skill", "plan", "--response", "Runtime contract owns the gate", "--json"], { vault });
     expect(plan.exitCode).toBe(0);
-    expect(plan.json()).toMatchObject({ status: "recorded", session: { status: "draft", answers: [{ skill: "plan" }] } });
+    expect(plan.json()).toMatchObject({ status: "recorded", session: { status: "draft", answers: [{ skill: "grill-with-docs" }] } });
 
     expect(runWiki(["forge", "plan", "demo", "safer deploy", "--prd", "Deployment safety PRD", "--json"], { vault }).exitCode).toBe(0);
 
@@ -100,7 +100,7 @@ describe("Forge plan", () => {
     const sessionPath = join(vault, "projects", "demo", "forge", "sessions", "safer-deploy.md");
     const sessionDoc = matter(readFileSync(sessionPath, "utf8"));
     expect(sessionDoc.data.status).toBe("ready-for-artifacts");
-    expect(sessionDoc.data.answers.map((answer: { skill: string }) => answer.skill)).toEqual(["plan"]);
+    expect(sessionDoc.data.answers.map((answer: { skill: string }) => answer.skill)).toEqual(["grill-with-docs"]);
   });
 
   test("records multiline Plan answers from files without shell heredocs", () => {
@@ -116,7 +116,7 @@ describe("Forge plan", () => {
       status: "recorded",
       session: {
         featureName: "financial metrics",
-        answers: [{ skill: "plan", response: "Outcome line one\n\n- explicit non-goal\n" }],
+        answers: [{ skill: "grill-with-docs", response: "Outcome line one\n\n- explicit non-goal\n" }],
       },
     });
   });
@@ -132,7 +132,7 @@ describe("Forge plan", () => {
       status: "recorded",
       session: {
         featureName: "financial metrics",
-        answers: [{ skill: "plan", response: "Outcome must be server-owned metrics" }],
+        answers: [{ skill: "grill-with-docs", response: "Outcome must be server-owned metrics" }],
       },
     });
   });

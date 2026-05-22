@@ -10,21 +10,21 @@ describe("phase skill-chain packets", () => {
     expect(packet.artifactOwner).toBe("wiki");
   });
 
-  test("plan packet makes grill-with-docs and Forge the deterministic planning chain", () => {
+  test("plan packet enforces grill → prd → slices sequence", () => {
     const packet = buildPhaseSkillPacket("plan", { project: "wiki-forge", featureName: "Workflow packets" });
 
     expect(packet.kind).toBe("phase-skill-packet");
     expect(packet.phase).toBe("plan");
     expect(packet.workflowProfile).toBe("feature");
-    expect(packet.requiredSkills).toEqual(["grill-with-docs", "forge"]);
+    expect(packet.requiredSkills).toEqual(["grill-with-docs", "write-a-prd", "prd-to-slices", "forge"]);
     expect(packet.artifactOwner).toBe("forge");
     expect(packet.allowedWrites).toEqual(expect.arrayContaining(["agent-authored plan-answer input files"]));
     expect(packet.forbiddenWrites).toEqual(expect.arrayContaining(["direct PRD markdown writes", "direct slice markdown writes"]));
     expect(packet.subagentPolicy).toMatchObject({ allowed: true, mode: "read-only" });
-    expect(packet.requiredOutputs).toEqual(expect.arrayContaining(["resolved context and decisions", "feature", "PRD", "slices"]));
-    expect(packet.forbiddenFallbacks).toEqual(expect.arrayContaining(["do not create PRDs or slices without resolved planning context"]));
+    expect(packet.requiredOutputs).toEqual(expect.arrayContaining(["resolved context and decisions (from /grill-with-docs)"]));
+    expect(packet.forbiddenFallbacks).toEqual(expect.arrayContaining(["do not write a PRD without first grilling — load /grill-with-docs and resolve domain language"]));
     const rendered = renderPhaseSkillPacket(packet);
-    expect(rendered).toContain("Required skills: /grill-with-docs -> /forge");
+    expect(rendered).toContain("/grill-with-docs -> /write-a-prd -> /prd-to-slices -> /forge");
     expect(rendered).toContain("Next commands:");
   });
 
