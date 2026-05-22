@@ -87,9 +87,9 @@ describe("forge slice-specific forge status", () => {
       nextAction: "record-tdd-evidence",
       phasePacket: {
         kind: "phase-skill-packet",
-        phase: "implementation",
-        requiredSkills: ["forge", "tdd"],
-        requiredOutputs: expect.arrayContaining(["red TDD evidence", "green TDD evidence", "targeted verification", "review evidence"]),
+        phase: "implement",
+        requiredSkills: ["tdd", "forge"],
+        requiredOutputs: ["red TDD evidence", "green TDD evidence"],
       },
     });
   });

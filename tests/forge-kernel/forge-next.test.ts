@@ -30,15 +30,15 @@ describe("forge next projection", () => {
       reason: "Active slice exists; inspect slice status and continue its gates.",
       phasePacket: {
         kind: "phase-skill-packet",
-        phase: "implementation",
-        requiredSkills: ["forge", "tdd"],
+        phase: "implement",
+        requiredSkills: ["tdd", "forge"],
       },
       source: "canonical-records",
     });
     const rendered = renderForgeNextText(projection);
     expect(rendered).toContain("Next command: wiki forge status wiki-forge WIKI-FORGE-217 --json");
     expect(rendered).toContain("wiki-forge: continue WIKI-FORGE-217");
-    expect(rendered).toContain("Required skills: /forge -> /tdd");
+    expect(rendered).toContain("Required skills: /tdd -> /forge");
     expect(rendered).toContain("red TDD evidence");
   });
 

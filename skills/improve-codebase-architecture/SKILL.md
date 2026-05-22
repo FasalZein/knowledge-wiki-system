@@ -56,6 +56,12 @@ Use these terms exactly in every suggestion. Full definitions in [LANGUAGE.md](L
 
 Optimize for the code that should exist. Search for real callers before preserving compatibility. Delete dead compatibility paths instead of making them better. Verify the intended flow. Replace tests, don't layer them.
 
+## Phase: improvement-review
+
+This skill is loaded during the **improvement-review** phase (via `wiki forge improve`).
+
+Find architecture friction — shallow modules, leaked seams, tangled callers — and propose numbered candidates. After the user accepts findings, each accepted candidate becomes Forge-tracked follow-up work (a new feature or slice).
+
 ## Forge integration
 
 Load this skill when the phase packet lists `improve-codebase-architecture`.

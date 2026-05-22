@@ -67,6 +67,14 @@ Challenge plans against the glossary, ADRs, and concrete code behavior. Resolve 
 
 Use [CONTEXT-FORMAT.md](./CONTEXT-FORMAT.md) and [ADR-FORMAT.md](./ADR-FORMAT.md).
 
+## Phase: plan (step 1 of 3)
+
+This skill is loaded first during the **plan** phase.
+
+Resolve domain language, challenge vague terms against the glossary, probe edge cases, and record decisions (CONTEXT.md updates, ADRs). Every term used in the PRD must survive grilling here.
+
+After grilling completes, `/write-a-prd` takes over (step 2 of 3).
+
 ## Forge integration
 
 Load this skill when the phase packet lists `grill-with-docs`.

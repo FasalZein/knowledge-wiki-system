@@ -65,6 +65,44 @@ RED→GREEN: test2→impl2
 - Test would survive internal refactor.
 - No speculative features added.
 
+## Ralph loop (fresh-context TDD)
+
+For AFK/unattended work, use the Ralph pattern:
+- **One behavior per loop iteration** — narrow scope produces better outcomes than broad scope.
+- **State persists via git and tests, not context** — commit after each green, reset context if needed.
+- **Tests are backpressure** — they verify non-deterministic agent output did the right thing.
+- **Never batch tests** — write one test, make it pass, repeat. Horizontal slices (all tests first) test imagined behavior.
+- **Specs as persistent memory** — the slice plan and acceptance criteria are re-read each iteration, not carried in context.
+
+## Phase: implement
+
+This skill is loaded during the **implement** phase of the Forge lifecycle.
+
+The agent loops vertically — one behavior at a time:
+
+1. Write a failing test (RED)
+2. Record the red evidence
+3. Write minimal code to pass (GREEN)
+4. Record the green evidence
+5. Refactor while green (never refactor while RED)
+6. Commit the passing increment
+7. Repeat for the next behavior
+
+Commands per iteration:
+
+```
+wiki forge tdd red <project> <slice-id> --test <path> --command "<failing test command>"
+wiki forge tdd green <project> <slice-id> --test <path> --command "<passing test command>"
+```
+
+Or the combined form:
+
+```
+wiki forge tdd cycle <project> <slice-id> --test <path> --red-command "<cmd>" --green-command "<cmd>"
+```
+
+After all behaviors are green, the phase advances to **verify**.
+
 ## Forge integration
 
 Load this skill when the phase packet lists `tdd`.

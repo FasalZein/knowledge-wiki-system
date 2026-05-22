@@ -114,6 +114,101 @@ Setup:
   wiki schema <kind> | --list
 `;
 
+export const COMMAND_HELP: Record<string, string> = {
+  resume: `wiki resume <project> --repo <path> --base <rev>
+
+Start or rejoin a session. Loads the latest handover, runs a checkpoint, and prints orientation context.
+
+Options:
+  --repo <path>    Repository root (required)
+  --base <rev>     Git base revision for diff detection (default: HEAD)
+  --json           Machine-readable output
+
+Example:
+  wiki resume wiki-forge --repo . --base HEAD
+`,
+  "forge:next": `wiki forge next <project> [--json]
+
+Get the next action. Returns a phase packet telling you what phase you're in, which skills to load, and what command to run.
+
+Phases: plan → implement → verify → review → close
+
+Example:
+  wiki forge next wiki-forge --json
+`,
+  "forge:plan": `wiki forge plan <project> <feature-name> [options]
+
+Plan a new feature. Creates feature, PRD, and slice artifacts.
+
+Options:
+  --scaffold       Create empty files for agent to fill
+  --validate       Check scaffolded files have content
+  --plan-answer-file <path>  Provide pre-written plan answers
+  --json           Machine-readable output
+
+Example:
+  wiki forge plan wiki-forge "user auth" --scaffold --json
+`,
+  "forge:run": `wiki forge run <project> [slice-id] --repo <path>
+
+Execute the full lifecycle for a slice: implement → verify → review → close.
+
+Options:
+  --repo <path>    Repository root (required)
+
+Example:
+  wiki forge run wiki-forge WIKI-FORGE-320 --repo .
+`,
+  handover: `wiki handover <project> --repo <path> [--json]
+
+End the session with a structured handover for the next agent.
+
+Options:
+  --repo <path>    Repository root (required)
+  --summary <text>      Brief summary of work done
+  --next-action <text>  What to do next
+  --json                Machine-readable output
+
+Example:
+  wiki handover wiki-forge --repo . --json
+`,
+  ask: `wiki ask <project> <question...>
+
+Retrieve knowledge from the vault using semantic search.
+
+Options:
+  --expand         Include related context
+  --verbose        Show retrieval details
+  -n <num>         Number of results (default: 5)
+
+Example:
+  wiki ask wiki-forge "how does the phase packet system work?"
+`,
+  search: `wiki search [--hybrid] <query...>
+
+Search the vault using keyword or hybrid search.
+
+Options:
+  --hybrid         Combine keyword and semantic search
+
+Example:
+  wiki search --hybrid "forge lifecycle phases"
+`,
+};
+
+// Aliases for wiki-level shorthand commands (wiki next → wiki forge next)
+COMMAND_HELP.next = COMMAND_HELP["forge:next"];
+COMMAND_HELP.plan = COMMAND_HELP["forge:plan"];
+
+export function printCommandHelp(command: string): boolean {
+  const help = COMMAND_HELP[command];
+  if (help) {
+    printLine(help);
+    return true;
+  }
+  return false;
+}
+
 export function printHelp(args: string[] = []) {
   if (args.includes("--internal")) {
     printLine(INTERNAL_HELP_CATALOG);

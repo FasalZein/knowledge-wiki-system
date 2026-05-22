@@ -3,7 +3,7 @@ import { hasPassedTargetedVerification } from "../lifecycle/verification-gate";
 import { evaluateTddGate } from "../lifecycle/tdd-gate";
 import type { ForgeEvidenceRecord } from "../lifecycle/evidence";
 import type { KernelRejection } from "../kernel/rejection";
-import { buildPhaseSkillPacket, type PhaseSkillPacket } from "./phase-skill-packet";
+import { buildPhaseSkillPacket, type PhaseSkillPacket, type PhaseSkillPacketPhase } from "./phase-skill-packet";
 import type { SliceRecord, ForgeDiagnostic, ForgeRecordStatus } from "../vault/document";
 
 export type SliceProjectionRecord = {
@@ -193,7 +193,7 @@ export function projectSliceToStatus(input: SliceStatusInput): SliceStatusProjec
     evidence,
     closeGate,
     nextAction: resolveNextAction(input.record.status, closeGate),
-    ...(input.record.status === "in-progress" ? { phasePacket: buildPhaseSkillPacket("implementation", { project: input.project, sliceId: input.sliceId }) } : {}),
+    ...phasePacketForSlice(input.record.status, evidence, closeGate, { project: input.project, sliceId: input.sliceId }),
     source: "canonical-records",
   };
 }
@@ -254,5 +254,33 @@ function resolveNextAction(lifecycleStatus: ForgeRecordStatus, closeGate: SliceC
     if (closeGate.missing.includes("review")) return "record-review-evidence";
   }
   return "none";
+}
+
+/**
+ * Determine the current workflow phase for an in-progress slice based on evidence.
+ * Returns null for slices that are not in-progress (draft, ready, done, cancelled).
+ */
+export function detectSlicePhase(
+  lifecycleStatus: ForgeRecordStatus,
+  evidence: SliceEvidenceSummary,
+  closeGate: SliceCloseGate,
+): PhaseSkillPacketPhase | null {
+  if (lifecycleStatus !== "in-progress") return null;
+  if (closeGate.status === "closed") return null;
+  if (evidence.tdd === "missing") return "implement";
+  if (evidence.targetedVerification !== "passed") return "verify";
+  if (evidence.review !== "approved" && evidence.review !== "approved-with-followups") return "review";
+  return "close";
+}
+
+function phasePacketForSlice(
+  lifecycleStatus: ForgeRecordStatus,
+  evidence: SliceEvidenceSummary,
+  closeGate: SliceCloseGate,
+  context: { project: string; sliceId: string },
+): { phasePacket: PhaseSkillPacket } | Record<string, never> {
+  const phase = detectSlicePhase(lifecycleStatus, evidence, closeGate);
+  if (!phase) return {};
+  return { phasePacket: buildPhaseSkillPacket(phase, context) };
 }
 

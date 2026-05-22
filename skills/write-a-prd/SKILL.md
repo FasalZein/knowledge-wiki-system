@@ -52,6 +52,14 @@ This skill turns current conversation context and codebase understanding into a 
 
 Do NOT include specific file paths or code snippets unless a prototype snippet encodes a decision more precisely than prose.
 
+## Phase: plan (step 2 of 3)
+
+This skill is loaded after `/grill-with-docs` resolves terminology (step 1).
+
+Synthesize a PRD with problem statement, solution, user stories, implementation decisions, testing decisions, and acceptance criteria. Use the domain vocabulary established during grilling.
+
+After the PRD is written and published, `/prd-to-slices` takes over (step 3 of 3).
+
 ## Forge integration
 
 Load this skill when the phase packet lists `write-a-prd`.

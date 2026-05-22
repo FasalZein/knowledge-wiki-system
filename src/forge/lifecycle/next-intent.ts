@@ -38,7 +38,7 @@ export function evaluateForgeNext(input: ForgeNextInput): ForgeNextProjection {
       nextAction: "continue-active-slice",
       nextCommand: `wiki forge status ${shellArg(input.project)} ${shellArg(activeSlice.taskId)} --json`,
       reason: "Active slice exists; inspect slice status and continue its gates.",
-      phasePacket: buildPhaseSkillPacket("implementation", { project: input.project, sliceId: activeSlice.taskId }),
+      phasePacket: buildPhaseSkillPacket("implement", { project: input.project, sliceId: activeSlice.taskId }),
       source: "canonical-records",
     };
   }

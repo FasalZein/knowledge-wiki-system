@@ -53,6 +53,14 @@ Break a plan into independently grabbable vertical slices using tracer bullets.
 
 Avoid file paths and snippets unless a prototype artifact encodes a decision more precisely than prose.
 
+## Phase: plan (step 3 of 3)
+
+This skill is loaded after `/write-a-prd` publishes the PRD (step 2).
+
+Break the PRD into thin vertical tracer-bullet slices. Each slice cuts through every required integration layer and delivers a narrow but complete path through the system.
+
+After slices are published, the plan phase is complete. Run `wiki forge next` to start implementation.
+
 ## Forge integration
 
 Load this skill when the phase packet lists `prd-to-slices`.

@@ -20,17 +20,47 @@ describe("phase skill-chain packets", () => {
     expect(rendered).toContain("Next commands:");
   });
 
-  test("implementation packet requires Forge and TDD evidence gates", () => {
-    const packet = buildPhaseSkillPacket("implementation", { project: "wiki-forge", sliceId: "WIKI-FORGE-273" });
+  test("implement packet requires TDD evidence gates", () => {
+    const packet = buildPhaseSkillPacket("implement", { project: "wiki-forge", sliceId: "WIKI-FORGE-273" });
 
+    expect(packet.phase).toBe("implement");
     expect(packet.workflowProfile).toBe("feature");
-    expect(packet.requiredSkills).toEqual(["forge", "tdd"]);
+    expect(packet.requiredSkills).toEqual(["tdd", "forge"]);
     expect(packet.artifactOwner).toBe("forge");
     expect(packet.allowedWrites).toEqual(expect.arrayContaining(["source and test files for the active slice"]));
     expect(packet.forbiddenWrites).toEqual(expect.arrayContaining(["direct Forge evidence frontmatter edits", "mutating inactive slices"]));
-    expect(packet.subagentPolicy).toMatchObject({ allowed: true, mode: "review-evidence-only" });
-    expect(packet.requiredOutputs).toEqual(expect.arrayContaining(["red TDD evidence", "green TDD evidence", "targeted verification", "review evidence"]));
+    expect(packet.subagentPolicy).toMatchObject({ allowed: true, mode: "implementation-grants-only" });
+    expect(packet.requiredOutputs).toEqual(["red TDD evidence", "green TDD evidence"]);
     expect(packet.nextCommands).toContain("wiki forge tdd cycle wiki-forge WIKI-FORGE-273 --test <path> --red-command \"<failing test command>\" --green-command \"<passing test command>\"");
+  });
+
+  test("verify packet requires targeted verification evidence", () => {
+    const packet = buildPhaseSkillPacket("verify", { project: "wiki-forge", sliceId: "WIKI-FORGE-273" });
+
+    expect(packet.phase).toBe("verify");
+    expect(packet.requiredSkills).toEqual(["forge"]);
+    expect(packet.requiredOutputs).toEqual(["targeted verification evidence"]);
+    expect(packet.forbiddenFallbacks).toContain("do not skip targeted verification — passing tests alone are not enough");
+    expect(packet.nextCommands).toContain("wiki forge evidence wiki-forge WIKI-FORGE-273 verify --command \"<targeted verification command>\"");
+  });
+
+  test("review packet requires approved review verdict", () => {
+    const packet = buildPhaseSkillPacket("review", { project: "wiki-forge", sliceId: "WIKI-FORGE-273" });
+
+    expect(packet.phase).toBe("review");
+    expect(packet.requiredSkills).toEqual(["forge"]);
+    expect(packet.requiredOutputs).toEqual(["review session with approved verdict"]);
+    expect(packet.forbiddenFallbacks).toContain("do not close without an approved review");
+    expect(packet.subagentPolicy).toMatchObject({ allowed: true, mode: "review-evidence-only" });
+  });
+
+  test("close packet requires passing gates before close", () => {
+    const packet = buildPhaseSkillPacket("close", { project: "wiki-forge", sliceId: "WIKI-FORGE-273" });
+
+    expect(packet.phase).toBe("close");
+    expect(packet.requiredSkills).toEqual(["forge"]);
+    expect(packet.requiredOutputs).toEqual(["passing forge check", "closed slice"]);
+    expect(packet.forbiddenFallbacks).toContain("do not close with failing gates");
   });
 
   test("improvement-review packet routes architecture and desloppify findings back into Forge", () => {

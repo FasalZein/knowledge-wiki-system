@@ -63,7 +63,19 @@ Follow the packet. Do not pick internal commands manually.
 
 Treat `phasePacket` from `wiki forge plan`, `wiki forge next`, and `wiki forge status` as workflow truth. If prose conflicts with a packet, follow the packet.
 
-Normal chain: forge plan -> build -> TDD/EDD -> verify -> review -> close.
+The full lifecycle chain:
+
+```
+plan → implement (TDD loop) → verify → review → close
+```
+
+| Phase | Skills | Gate |
+|-------|--------|------|
+| plan | /grill-with-docs → /write-a-prd → /prd-to-slices | slices exist |
+| implement | /tdd | red+green evidence recorded for all behaviors |
+| verify | /forge | targeted verification passed |
+| review | /forge | approved review verdict |
+| close | /forge | forge check passes, slice closed |
 
 TDD is mandatory. Targeted verification, review, and close are not skippable. Passing tests alone do not close work.
 

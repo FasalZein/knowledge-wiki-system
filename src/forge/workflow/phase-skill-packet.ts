@@ -1,4 +1,4 @@
-export type PhaseSkillPacketPhase = "plan" | "implementation" | "improvement-review";
+export type PhaseSkillPacketPhase = "plan" | "implement" | "verify" | "review" | "close" | "improvement-review";
 
 export type WorkflowProfile = "feature" | "bugfix" | "research-wiki-only" | "standalone-engineering";
 
@@ -35,8 +35,14 @@ export function buildPhaseSkillPacket(phase: PhaseSkillPacketPhase, context: Pha
   switch (phase) {
     case "plan":
       return buildPlanPacket(context);
-    case "implementation":
-      return buildImplementationPacket(context);
+    case "implement":
+      return buildImplementPacket(context);
+    case "verify":
+      return buildVerifyPacket(context);
+    case "review":
+      return buildReviewPacket(context);
+    case "close":
+      return buildClosePacket(context);
     case "improvement-review":
       return buildImprovementReviewPacket(context);
   }
@@ -106,19 +112,17 @@ function buildPlanPacket(context: PhaseSkillPacketContext): PhaseSkillPacket {
   };
 }
 
-function buildImplementationPacket(context: PhaseSkillPacketContext): PhaseSkillPacket {
+function buildImplementPacket(context: PhaseSkillPacketContext): PhaseSkillPacket {
   const project = context.project ?? "<project>";
   const sliceId = context.sliceId ?? "<slice-id>";
   return {
     kind: "phase-skill-packet",
-    phase: "implementation",
+    phase: "implement",
     workflowProfile: "feature",
     artifactOwner: "forge",
     allowedWrites: [
       "source and test files for the active slice",
       "TDD evidence through wiki forge tdd cycle",
-      "verification evidence through wiki forge evidence",
-      "review session/evidence through wiki forge review start/record",
     ],
     forbiddenWrites: [
       "mutating inactive slices",
@@ -128,27 +132,127 @@ function buildImplementationPacket(context: PhaseSkillPacketContext): PhaseSkill
     ],
     subagentPolicy: {
       allowed: true,
-      mode: "review-evidence-only",
-      guidance: "review subagents may inspect implementation and produce review findings; parent records lifecycle evidence",
+      mode: "implementation-grants-only",
+      guidance: "implementation subagents may write source and test files; parent records TDD evidence",
     },
-    requiredSkills: ["forge", "tdd"],
+    requiredSkills: ["tdd", "forge"],
     requiredOutputs: [
       "red TDD evidence",
       "green TDD evidence",
-      "targeted verification",
-      "review evidence",
     ],
     forbiddenFallbacks: [
       "do not implement without recording red and green TDD evidence",
-      "do not close from passing tests alone without targeted verification and review evidence",
     ],
     nextCommands: [
       `wiki forge tdd cycle ${project} ${sliceId} --test <path> --red-command "<failing test command>" --green-command "<passing test command>"`,
+    ],
+    contextDiscipline: "Read the active slice, touched source files, and the narrow tests needed for the current red/green loop.",
+  };
+}
+
+function buildVerifyPacket(context: PhaseSkillPacketContext): PhaseSkillPacket {
+  const project = context.project ?? "<project>";
+  const sliceId = context.sliceId ?? "<slice-id>";
+  return {
+    kind: "phase-skill-packet",
+    phase: "verify",
+    workflowProfile: "feature",
+    artifactOwner: "forge",
+    allowedWrites: [
+      "verification evidence through wiki forge evidence",
+    ],
+    forbiddenWrites: [
+      "source file edits outside verification",
+      "direct Forge evidence frontmatter edits",
+    ],
+    subagentPolicy: {
+      allowed: false,
+      mode: "not-applicable",
+      guidance: "verification runs in the parent agent context",
+    },
+    requiredSkills: ["forge"],
+    requiredOutputs: [
+      "targeted verification evidence",
+    ],
+    forbiddenFallbacks: [
+      "do not skip targeted verification — passing tests alone are not enough",
+    ],
+    nextCommands: [
       `wiki forge evidence ${project} ${sliceId} verify --command "<targeted verification command>"`,
+    ],
+    contextDiscipline: "Run targeted verification against PRD acceptance criteria.",
+  };
+}
+
+function buildReviewPacket(context: PhaseSkillPacketContext): PhaseSkillPacket {
+  const project = context.project ?? "<project>";
+  const sliceId = context.sliceId ?? "<slice-id>";
+  return {
+    kind: "phase-skill-packet",
+    phase: "review",
+    workflowProfile: "feature",
+    artifactOwner: "forge",
+    allowedWrites: [
+      "review session/evidence through wiki forge review start/record",
+    ],
+    forbiddenWrites: [
+      "source file edits during review",
+      "direct Forge evidence frontmatter edits",
+    ],
+    subagentPolicy: {
+      allowed: true,
+      mode: "review-evidence-only",
+      guidance: "review subagents may inspect implementation and produce review findings; parent records lifecycle evidence",
+    },
+    requiredSkills: ["forge"],
+    requiredOutputs: [
+      "review session with approved verdict",
+    ],
+    forbiddenFallbacks: [
+      "do not close without an approved review",
+    ],
+    nextCommands: [
       `wiki forge review start ${project} ${sliceId} --reviewer <reviewer> --mode subagent`,
       `wiki forge review record ${project} ${sliceId} --verdict approved --reviewer <reviewer>`,
     ],
-    contextDiscipline: "Read the active slice, touched source files, and the narrow tests needed for the current red/green loop.",
+    contextDiscipline: "Review the implementation diff, test coverage, and PRD criteria.",
+  };
+}
+
+function buildClosePacket(context: PhaseSkillPacketContext): PhaseSkillPacket {
+  const project = context.project ?? "<project>";
+  const sliceId = context.sliceId ?? "<slice-id>";
+  const repoPath = "<path>";
+  return {
+    kind: "phase-skill-packet",
+    phase: "close",
+    workflowProfile: "feature",
+    artifactOwner: "forge",
+    allowedWrites: [
+      "slice close-state through wiki forge close",
+    ],
+    forbiddenWrites: [
+      "source file edits during close",
+      "direct close-state edits",
+    ],
+    subagentPolicy: {
+      allowed: false,
+      mode: "not-applicable",
+      guidance: "close is a deterministic gate check; no subagents needed",
+    },
+    requiredSkills: ["forge"],
+    requiredOutputs: [
+      "passing forge check",
+      "closed slice",
+    ],
+    forbiddenFallbacks: [
+      "do not close with failing gates",
+    ],
+    nextCommands: [
+      `wiki forge check ${project} ${sliceId} --repo ${repoPath}`,
+      `wiki forge close ${project} ${sliceId} --repo ${repoPath}`,
+    ],
+    contextDiscipline: "Verify all gates pass, then close the slice.",
   };
 }
 

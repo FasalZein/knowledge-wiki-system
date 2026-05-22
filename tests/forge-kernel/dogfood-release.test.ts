@@ -27,7 +27,7 @@ describe("forge dogfood release gate", () => {
     expect(docs.forgeSkill).toContain("The CLI and Forge kernel own phase ordering, invariants, and close gates.");
     expect(docs.forgeSkill).toContain("File non-overlap alone is not enough");
     expect(docs.forgeSkill).toContain("one active mutating slice per vault");
-    expect(docs.forgeSkill).toContain("forge plan -> build -> TDD/EDD -> verify -> review -> close");
+    expect(docs.forgeSkill).toContain("plan → implement (TDD loop) → verify → review → close");
   });
 
   test("Forge dogfood fixture runs through next status and run/close with targeted verification", () => {

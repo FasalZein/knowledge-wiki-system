@@ -61,6 +61,14 @@ Turn the minimized repro into a failing test at the correct seam, then fix it an
 
 Remove debug code and throwaway harnesses. State the winning hypothesis and what would have prevented the bug.
 
+## Phase integration
+
+Diagnose can interrupt any phase when bugs or regressions surface. It is not a lifecycle phase itself — it is an interrupt.
+
+- After diagnosis completes, return to the interrupted phase.
+- If the fix becomes non-trivial implementation work, create or continue a Forge slice to track it.
+- Record any TDD/verification evidence through the active Forge phase packet.
+
 ## Forge integration
 
 Load this skill when diagnosing a Forge-tracked bug or performance regression.

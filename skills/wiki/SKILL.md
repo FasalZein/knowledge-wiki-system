@@ -80,6 +80,8 @@ Before changing files, ensure /wiki and /forge skills are loaded.
 If the task becomes tracked implementation, return to `/forge`.
 Run `wiki forge next` or `wiki forge status` instead of inventing workflow steps.
 
+Wiki is loaded alongside any phase when vault context, research, or freshness is needed. It is not a lifecycle phase itself.
+
 ## Skill edits
 
 After editing repo skill files, run `bun run sync:full`, then `bun run sync:local -- --audit`, then restart the agent session.

@@ -31,7 +31,7 @@ describe("skill manuals after legacy cutover", () => {
     const forge = skill("forge");
     expect(forge).toContain("wiki forge plan");
     expect(forge).toContain("wiki forge run");
-    expect(forge).toContain("forge plan -> build -> TDD/EDD -> verify -> review -> close");
+    expect(forge).toContain("plan → implement (TDD loop) → verify → review → close");
     expect(forge).not.toContain("legacy");
     expect(forge).not.toContain("removed legacy");
     expect(forge).toContain("Health is the cross-cutting inspector/reconciler");

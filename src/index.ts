@@ -4,6 +4,7 @@ import { printError, printLine } from "./lib/cli-output";
 import { appendActivity, extractProject, extractTarget, resolveAgent, resolveSessionId } from "./wiki/runtime/activity";
 import { WIKI_COMMANDS, resolveWikiCommand } from "./wiki";
 import { FORGE_COMMANDS, resolveForgeCommand } from "./forge";
+import { printCommandHelp } from "./cli-shared";
 
 const rawArgs = process.argv.slice(2);
 if (rawArgs[0] === "--version" || rawArgs[0] === "-V") {
@@ -19,7 +20,9 @@ const agent = resolveAgent();
 
 try {
   if (args.includes("--help") || args.includes("-h")) {
-    await WIKI_COMMANDS.help(args);
+    if (!printCommandHelp(command)) {
+      await WIKI_COMMANDS.help(args);
+    }
     process.exit(0);
   }
   const handler = command.startsWith("forge:") ? FORGE_COMMANDS[command] : WIKI_COMMANDS[command];
