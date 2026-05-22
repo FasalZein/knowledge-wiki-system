@@ -54,11 +54,11 @@ export function buildCanonicalProtocolSource(project: string, scope: ProtocolSco
       "Use `wiki init <project> --repo <path>` for repo/vault orientation; AGENTS.md and CLAUDE.md updates are wiki-owned internals, not operator commands.",
     ],
     skillRoutingLines: [
-      'BEFORE changing files: invoke `/wiki` and `/forge` skills. Do not proceed without them.',
-      'When the user mentions "wiki", vault, memory, retrieval, or research → invoke `/wiki`.',
-      'When the user mentions "forge", feature, slice, PRD, plan, or implementation → invoke `/forge`.',
-      'When ending a session or transferring work → invoke `/handover`.',
-      "All project artifacts (PRDs, slices, handovers, research) are created through the `wiki` CLI, never by writing markdown files directly.",
+      "MANDATORY: invoke `/forge` and `/wiki` skills BEFORE any file changes. No exceptions.",
+      'Trigger `/wiki`: wiki, vault, knowledge, memory, retrieval, research, freshness, handover, resume.',
+      'Trigger `/forge`: forge, feature, slice, PRD, plan, implementation, ship, scope, lifecycle.',
+      'Trigger `/handover`: ending session, transferring work, context at risk.',
+      "All vault artifacts created through `wiki` CLI. Never write lifecycle markdown directly.",
     ],
     vaultGuardrailLines: [
       "NEVER create `projects/`, `wiki/`, `forge/`, or `research/` folders under the code repository.",
@@ -139,8 +139,8 @@ export function renderManagedProtocolBlock(source: CanonicalProtocolSource, proj
     "Load `/forge` for tracked slice work. Load `/wiki` for knowledge-layer work.",
     "The skills define all available commands. This block enforces the contract, not the command surface.",
     "",
-    `Agent surface (3 commands): \`${source.commandSurface.plan}\`, \`${source.commandSurface.run}\`, \`${source.commandSurface.next}\``,
-    `Session start: \`${source.commandSurface.sessionStart}\``,
+    `Agent surface: \`${source.commandSurface.sessionStart}\`, \`${source.commandSurface.next}\`, \`${source.commandSurface.plan}\`, \`${source.commandSurface.run}\`, \`wiki handover ${project} --repo <path> --json\``,
+    "Everything else is phase-packet-driven. Run `forge next` and follow its output.",
     "",
     END_MARKER,
   ].join("\n");

@@ -96,7 +96,7 @@ describe("forge dogfood release gate", () => {
 
     expect(docs.readme).toContain("For production operation, see [Production Operator Guide](docs/production-operator-guide.md).");
     expect(docs.wikiSkill).toContain("For real-project operation, follow `docs/production-operator-guide.md`");
-    expect(docs.forgeSkill).toContain("Real-project operator loop");
+    expect(docs.forgeSkill).toContain("Agent command surface");
     expect(docs.tddSkill).toContain("the preferred `tdd cycle` command may use different red and green commands");
   });
 });

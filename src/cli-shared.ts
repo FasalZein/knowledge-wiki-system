@@ -9,143 +9,116 @@ export { readFlagValue, readFlagValues } from "./lib/cli-utils";
 
 export const FORCE_CONFIRM_FLAG = "--yes-really-force";
 
-const DEFAULT_HELP_TEXT = `wiki CLI — Second-brain + optional Forge lifecycle.
+const DEFAULT_HELP_TEXT = `wiki CLI — Agent workflow loop.
 
-Quick start:
-  wiki resume <project> --repo <path> --base <rev>
-  wiki forge next <project> --repo <path> --json
+Start:    wiki resume <project> --repo <path> --base <rev>
+Next:     wiki forge next <project> --json
+Plan:     wiki forge plan <project> <feature> --scaffold --json
+Run:      wiki forge run <project> [slice-id] --repo <path>
+End:      wiki handover <project> --repo <path> --json
+Ask:      wiki ask <project> <question...>
+Search:   wiki search [--hybrid] <query...>
 
-Plan:
-  wiki plan <project> <feature> --file <answer.md> --json
-
-Handover:
-  wiki handover <project> --repo <path> --json
-
-Retrieval:
-  wiki ask <project> <question...>
-  wiki search [--hybrid] <query...>
-
-Research:
-  wiki research scaffold <topic>
-  wiki research file <topic> --project <project> <title>
-
-Full catalog: wiki help --all
+Everything else is automated by phase packets from 'forge next'.
+Full catalog: wiki help --all | Internal: wiki help --internal
 `;
 
-const FULL_HELP_CATALOG = `Session:
+const FULL_HELP_CATALOG = `Agent workflow (the only commands you should pick manually):
   wiki resume <project> [--repo <path>] [--base <rev>] [--json]
-  wiki handover <project> [--repo <path>] [--base <rev>] --summary <text> --next-action <text> --prompt <text> [--prd <id>] [--slice <id>] [--command <cmd> ...] [--json]
-  wiki agent-handover <project> ...     # alias for handover; prints the user-facing prompt
-  wiki next <project> [--json]
-  wiki note <project> <message...> [--agent <name>] [--slice <slice-id>] [--json]
-  wiki log append <kind> <title> [--project <p>] [--details <text>]
-  wiki log tail [n]
-  wiki export-prompt <project> <slice-id> [--agent codex|claude|pi]
-  wiki prune-empty-dirs <project> [--write] [--json]
-  wiki prune-ghost-projects [--write] [--json]
-
-Workflow / Forge:
-  wiki forge plan <project> <feature-name> [--repo <path>] [--plan-answer-file <path>]
+  wiki forge next <project> [--json]
+  wiki forge plan <project> <feature-name> [--scaffold] [--validate] [--json]
   wiki forge run <project> [slice-id] --repo <path>
-  wiki forge next <project>
-  wiki forge improve <project> [--json]
-  wiki forge grill record <project> [--context-file <path> [--context <name>]] [--decision-title <title> --decision-file <path>] [--tag <id> ...] [--json]
+  wiki handover <project> [--repo <path>] [--json]
+  wiki ask <project> [--expand] [--verbose] [-n <num>] <question...>
+  wiki search [--hybrid] <query...>
 
-Internal / Repair (phase-packet-driven — do not pick manually):
+Planning (use when 'forge next' says to plan):
+  wiki forge plan <project> <feature-name> [--repo <path>] [--plan-answer-file <path>]
+  wiki forge improve <project> [--json]
+  wiki forge grill record <project> [--context-file <path>] [--decision-title <title> --decision-file <path>] [--json]
+  wiki feature-status <project> [--json]
+  wiki summary <project> [--repo <path>] [--json]
+
+Research (use when gathering context):
+  wiki research scaffold <topic>
+  wiki research file <topic> [--project <project>] <title...>
+  wiki research ingest <topic> <source-url-or-path...> [--title <title>]
+  wiki source ingest <path-or-url...> [--topic <topic>] [--title <title>]
+
+Setup (one-time):
+  wiki init <project> [--repo <path>]
+  wiki config --effective [--json] [--repo <path>]
+
+Environment:
+  ${VAULT_ROOT_ENV}    override vault root
+  WIKI_SESSION_ID      session grouping (defaults to ppid+date)
+  WIKI_AGENT_NAME      agent identity (defaults to USER)
+`;
+
+const INTERNAL_HELP_CATALOG = `Internal — automated by phase packets from 'forge next'. Do not pick manually.
+
+Forge lifecycle:
   wiki forge start <project> [slice-id] [--agent <name>] [--repo <path>] [--json]
   wiki forge check <project> [slice-id] [--repo <path>] [--base <rev>] [--worktree] [--dry-run] [--json]
   wiki forge close <project> [slice-id] [--repo <path>] [--base <rev>] [--worktree] [--dry-run] [--json]
-  wiki forge tdd status <project> <slice-id> [--json]
-  wiki forge tdd cycle <project> <slice-id> --test <path> --red-command <cmd> --green-command <cmd> [--note <text>] [--json]
-  wiki forge tdd red <project> <slice-id> --test <path> --command <cmd> [--note <text>] [--json]
-  wiki forge tdd green <project> <slice-id> --test <path> --command <cmd> [--note <text>] [--json]
-  wiki forge evidence <project> <slice-id> verify --command <cmd> [--verification-type targeted|full-suite] [--result passed|failed] [--json]
-  wiki forge review record <project> <slice-id> --verdict <approved|needs_changes|approved_with_followups> --reviewer <name> [--model <model>] [--artifact <path>] [--blocker <text>] [--repo <path>]
-  wiki forge amend <project> <closed-slice-id> --reason <text> [--title <text>] [--source <path...>] [--agent <name>] [--start] [--repo <path>] [--json]
   wiki forge status <project> [slice-id] [--json]
   wiki forge release <project> <slice-id>
-  wiki maintain <project> [--repo <path>] [--base <rev>] [--worktree] [--dry-run] [--json] [--verbose]
-  wiki sync <project> [--repo <path>] [--report-only] [--write] [--json]
+  wiki forge amend <project> <closed-slice-id> --reason <text> [--json]
+
+TDD / Evidence:
+  wiki forge tdd cycle <project> <slice-id> --test <path> --red-command <cmd> --green-command <cmd> [--json]
+  wiki forge tdd red|green <project> <slice-id> --test <path> --command <cmd> [--json]
+  wiki forge evidence <project> <slice-id> verify --command <cmd> [--json]
+  wiki forge review record <project> <slice-id> --verdict <v> --reviewer <name> [--json]
+
+Session helpers:
+  wiki agent-handover <project> ...
+  wiki next <project> [--json]
+  wiki note <project> <message...> [--json]
+  wiki export-prompt <project> <slice-id> [--agent codex|claude|pi]
+
+Health / Freshness:
   wiki checkpoint <project> [--repo <path>] [--base <rev>] [--json]
-  wiki doctor <project> [--repo <path>] [--base <rev>] [--json]
-  wiki dashboard <project> [--repo <path>] [--base <rev>] [--json]
+  wiki maintain <project> [--repo <path>] [--base <rev>] [--json]
+  wiki doctor <project> [--repo <path>] [--json]
   wiki refresh <project> [--repo <path>] [--json]
   wiki refresh-from-git <project> [--repo <path>] [--base <rev>] [--json]
-  wiki discover <project> [--repo <path>] [--tree] [--json]
-  wiki ingest-diff <project> [--repo <path>] [--base <rev>] [--json]
-  wiki commit-check <project> [--repo <path>] [--json] [--verbose]
-  wiki install-git-hook <project> [--repo <path>] [--hook <name>] [--force] [--json]
-  wiki refresh-on-merge <project> [--repo <path>] [--base <rev>] [--json] [--verbose]
-  wiki lint-repo <project> [--repo <path>] [--json]
-  wiki config --effective|init|validate|explain [path] [--repo <path>] [--json]
+  wiki drift-check <project> [--repo <path>] [--fix] [--json]
+  wiki sync <project> [--repo <path>] [--write] [--json]
 
-Planning & Hierarchy:
-  wiki feature-status <project> [--json]
-  wiki dependency-graph <project> [--write] [--json]
-  wiki update-index <project>|--all [--write] [--json]
-  wiki summary <project> [--repo <path>] [--json]
-
-Verification & Drift:
+Vault maintenance:
   wiki lint <project> [--json]
   wiki verify <project> [--json]
-  wiki verify-page <project> <module-or-page...> <level> [--dry-run] [--allow-downgrade]
-  wiki verify-page <project> --all <level> [--dry-run] [--allow-downgrade]
-  wiki bind <project> <module-or-page> <source-path...> [--mode replace|merge] [--dry-run]
-  wiki drift-check <project> [--repo <path>] [--show-unbound] [--fix] [--json]
-  wiki acknowledge-impact <project> <page...> [--repo <path>] [--json]
-
-Project Setup:
-  wiki init <project> [--repo <path>]
-  wiki scaffold-project <project>
-  wiki onboard <project> [--repo <path>]
-  wiki onboard-plan <project> [--repo <path>] [--write]
-  wiki create-module <project> <module> [--source <path...>]
-  wiki sync <project> [--repo <path>] [--write] [--json]
+  wiki verify-page <project> <module-or-page...> <level> [--dry-run]
+  wiki bind <project> <module-or-page> <source-path...> [--mode replace|merge]
+  wiki dependency-graph <project> [--write] [--json]
+  wiki update-index <project>|--all [--write] [--json]
   wiki lint-vault [--json]
-  wiki setup-shell [vault-path]
-
-Retrieval:
-  wiki ask <project> [--expand] [--verbose] [-n <num>] <question...>
-  wiki query [--expand|--bm25] <query...>
-  wiki search [--hybrid] <query...>
-  wiki qmd-setup
-  wiki qmd-status
-  wiki qmd-update
-  wiki qmd-embed
-
-Research:
-  wiki research scaffold <topic>
-  wiki research status [topic] [--json]
-  wiki research ingest <topic> <source-url-or-path...> [--title <title>]
-  wiki research lint [topic] [--json]
-  wiki research audit [topic] [--json]
-  wiki research file <topic> [--project <project>] <title...>
-  wiki research handoff <research-page> <projects/<project>/decisions|projects/<project>/architecture/domain-language>
-  wiki research bridge <research-page> --project <project> --slice <slice-id> [--json]
-  wiki source ingest <path-or-url...> [--topic <topic>] [--title <title>] [--bucket <name>]
+  wiki lint-repo <project> [--repo <path>] [--json]
 
 Obsidian:
-  wiki obsidian open <note>
-  wiki obsidian backlinks <note> [--json]
-  wiki obsidian unresolved [--json]
-  wiki obsidian orphans
-  wiki obsidian deadends
-  wiki obsidian property:set <note> <name> <value>
+  wiki obsidian open|backlinks|unresolved|orphans|deadends|property:set
 
-Utility:
+Ingestion:
+  wiki discover <project> [--repo <path>] [--json]
+  wiki ingest-diff <project> [--repo <path>] [--base <rev>] [--json]
+  wiki commit-check <project> [--repo <path>] [--json]
+
+Setup:
+  wiki scaffold-project <project>
+  wiki onboard <project> [--repo <path>]
+  wiki create-module <project> <module> [--source <path...>]
+  wiki setup-shell [vault-path]
+  wiki install-git-hook <project> [--repo <path>]
   wiki cache-clear
-  wiki config --effective [--json] [--repo <path>]
   wiki schema <kind> | --list
-
-Environment:
-  default vault     ~/Knowledge (created on first use when no override/detected vault exists)
-  ${VAULT_ROOT_ENV}    override vault root; must point to an existing vault path
-  WIKI_SESSION_ID      group activity tracking entries by session (defaults to ppid+date)
-  WIKI_AGENT_NAME      identify the agent in activity tracking (defaults to USER)
-  QMD_INDEX_NAME       route wiki/qmd commands to a named qmd index
 `;
 
 export function printHelp(args: string[] = []) {
+  if (args.includes("--internal")) {
+    printLine(INTERNAL_HELP_CATALOG);
+    return;
+  }
   const showAll = args.includes("--all");
   printLine(showAll ? `${DEFAULT_HELP_TEXT}\nFull command catalog:\n${FULL_HELP_CATALOG}` : DEFAULT_HELP_TEXT);
 }

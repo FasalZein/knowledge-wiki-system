@@ -39,10 +39,11 @@ Sloppy code costs a review round-trip. Writing it right the first time is faster
 
 ## Skill Routing
 
-- When the user says "wiki" in any context → load `/wiki` skill.
-- When the user says "forge", "feature", "slice", or "PRD" → load `/forge` skill.
-- When implementing, building, or fixing non-trivial work → load `/forge` skill.
-- All project artifacts (PRDs, slices, handovers, research) are created through the `wiki` CLI, never by writing markdown files directly.
+- MANDATORY: invoke `/forge` and `/wiki` skills BEFORE any file changes. No exceptions.
+- Trigger `/wiki`: wiki, vault, knowledge, memory, retrieval, research, freshness, handover, resume.
+- Trigger `/forge`: forge, feature, slice, PRD, plan, implementation, ship, scope, lifecycle.
+- Trigger `/handover`: ending session, transferring work, context at risk.
+- All vault artifacts created through `wiki` CLI. Never write lifecycle markdown directly.
 
 ## Vault Guardrails
 
@@ -55,8 +56,8 @@ Sloppy code costs a review round-trip. Writing it right the first time is faster
 Load `/forge` for tracked slice work. Load `/wiki` for knowledge-layer work.
 The skills define all available commands. This block enforces the contract, not the command surface.
 
-Agent surface (3 commands): `wiki forge plan wiki-forge <feature-name>`, `wiki forge run wiki-forge [slice-id] --repo <path>`, `wiki forge next wiki-forge`
-Session start: `wiki resume wiki-forge --repo <path> --base <rev>`
+Agent surface: `wiki resume wiki-forge --repo <path> --base <rev>`, `wiki forge next wiki-forge`, `wiki forge plan wiki-forge <feature-name>`, `wiki forge run wiki-forge [slice-id] --repo <path>`, `wiki handover wiki-forge --repo <path> --json`
+Everything else is phase-packet-driven. Run `forge next` and follow its output.
 
 <!-- wiki-forge:orientation:end -->
 

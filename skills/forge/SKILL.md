@@ -38,24 +38,26 @@ Forge artifacts are vault-owned. Resolve the vault with `wiki init`, `wiki resum
 
 Health is the cross-cutting inspector/reconciler. Do not move Health orchestration into shared or lib.
 
-## Real-project operator loop
+## Agent command surface
 
-Use the operator commands below for production work; internal commands are phase-packet details.
+Only 7 commands exist for agents. Everything else is automated by phase packets.
 
-## Operator commands
+```
+wiki resume <project> --repo <path> --base <rev>    # start session
+wiki forge next <project> --json                    # get next action
+wiki forge plan <project> <feature> --scaffold --json  # scaffold artifacts
+wiki forge run <project> [slice-id] --repo <path>   # execute slice
+wiki handover <project> --repo <path> --json        # end session
+wiki ask <project> <question...>                    # retrieve knowledge
+wiki search [--hybrid] <query...>                   # search vault
+```
 
-- Orient/freshness: `wiki resume <project> --repo <path> --base <rev>`, `wiki checkpoint <project> --repo <path> --base <rev>`
-- Inspect: `wiki forge next <project> --repo <path> --json`, `wiki forge status <project> [slice] --repo <path> --json`, `wiki forge help`
-- Plan: `wiki plan <project> <feature> --file <answer.md> --json`, `wiki forge plan <project> <feature-name> --repo <path>`
-- Scaffold: `wiki forge plan <project> <feature-name> --scaffold --json` (creates files for agent to fill)
-- Run: `wiki forge run <project> [slice-id] --repo <path>`
-- Improve/grill: `wiki forge improve <project> --json`, `wiki forge grill record <project> ... --json`
+`forge next` returns a phase packet. The packet tells you:
+- Which internal command to run next (tdd, evidence, review, close, etc.)
+- Which skills to load
+- What files you may write
 
-Do not write lifecycle markdown directly; use Forge commands for all lifecycle state changes.
-
-## Internal lifecycle commands (phase-packet-driven)
-
-`wiki forge start`, `release`, `check`, `close`, `tdd`, `evidence`, `review`, and `amend` are internal/repair commands. Do not pick them manually; use them only when the phase packet, repair packet, active slice gate, or explicit runbook says to.
+Follow the packet. Do not pick internal commands manually.
 
 ## Phase packet contract
 

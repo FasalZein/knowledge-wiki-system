@@ -40,13 +40,12 @@ describe("skill manuals after legacy cutover", () => {
     expect(forge).toContain("Never work around the active-slice invariant");
   });
 
-  test("Forge skill separates operator commands from phase-packet-driven internals", () => {
+  test("Forge skill separates agent commands from phase-packet-driven internals", () => {
     const forge = skill("forge");
-    expect(forge).toContain("## Operator commands");
-    expect(forge).toContain("## Internal lifecycle commands (phase-packet-driven)");
-    expect(forge).toContain("Do not pick them manually");
+    expect(forge).toContain("## Agent command surface");
+    expect(forge).toContain("Everything else is automated by phase packets");
+    expect(forge).toContain("Do not pick internal commands manually");
     expect(forge).toContain("wiki forge next");
-    expect(forge).toContain("wiki forge help");
     expect(forge).toContain("TDD is mandatory");
   });
 
@@ -143,23 +142,25 @@ describe("skill manuals after legacy cutover", () => {
     expect(readFileSync("skills/tdd/refactoring.md", "utf8")).toContain("Refactor Candidates");
   });
 
-  test("skill docs reference v2 simplified operator commands", () => {
+  test("skill docs reference lean agent command surface", () => {
     const wiki = skill("wiki");
     const forge = skill("forge");
     const handover = skill("handover");
 
-    // v2 plan command
-    expect(forge).toContain("wiki plan <project> <feature> --file <answer.md> --json");
+    // Agent command surface
+    expect(forge).toContain("## Agent command surface");
+    expect(wiki).toContain("## Agent command surface");
+    expect(forge).toContain("wiki forge next");
+    expect(forge).toContain("wiki forge plan");
+    expect(forge).toContain("wiki forge run");
+    expect(forge).toContain("wiki handover");
+
     // v2 handover command (low-friction)
     expect(handover).toContain("wiki handover <project> --repo <path> --json");
-    // v2 forge next command
-    expect(forge).toContain("wiki forge next <project> --repo <path> --json");
-    // v2 forge status command
-    expect(forge).toContain("wiki forge status <project> [slice] --repo <path> --json");
 
     // No direct lifecycle markdown writes guidance
-    expect(wiki).toContain("Do not write lifecycle markdown directly");
-    expect(forge).toContain("Do not write lifecycle markdown directly");
+    expect(wiki).toContain("All freshness/repair commands");
+    expect(forge).toContain("Do not pick internal commands manually");
 
     // Required skills block reference
     expect(handover).toContain("Required skills before changing files");

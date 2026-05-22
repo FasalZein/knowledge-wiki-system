@@ -17,7 +17,10 @@ describe("orientation source", () => {
     expect(rendered).toContain("orientation_version: 2");
     expect(rendered).toContain("# Wiki Project Orientation");
     expect(rendered).toContain(source.workflowLines[0]);
-    expect(rendered).toContain("Agent surface (3 commands): `wiki forge plan demo <feature-name>`, `wiki forge run demo [slice-id] --repo <path>`, `wiki forge next demo`");
+    expect(rendered).toContain("Agent surface:");
+    expect(rendered).toContain("wiki resume demo");
+    expect(rendered).toContain("wiki forge next demo");
+    expect(rendered).toContain("Everything else is phase-packet-driven");
     expect(rendered).toContain("Workflow Enforcement");
   });
 

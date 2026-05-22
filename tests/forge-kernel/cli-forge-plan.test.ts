@@ -373,4 +373,24 @@ describe("Forge plan", () => {
     const lint = runWiki(["lint-vault", "--json"], { vault });
     expect(lint.json<{ issues: string[] }>().issues.some((issue) => issue.includes("forge lifecycle record missing CLI write metadata"))).toBe(false);
   });
+
+  test("--validate rejects empty scaffolds, passes when filled", () => {
+    const vault = tempDir("wiki-plan-validate-vault");
+    initVault(vault);
+    const scaffold = runWiki(["forge", "plan", "demo", "test feature", "--scaffold", "--json"], { vault });
+    expect(scaffold.exitCode).toBe(0);
+
+    const empty = runWiki(["forge", "plan", "demo", "test feature", "--validate", "--json"], { vault });
+    expect(empty.exitCode).toBe(1);
+    expect(empty.json().status).toBe("incomplete");
+    expect(empty.json().files.some((f: { missingSections: string[] }) => f.missingSections.length > 0)).toBe(true);
+
+    for (const p of scaffold.json().paths as Array<{ absolutePath: string }>) {
+      const content = readFileSync(p.absolutePath, "utf8");
+      writeFileSync(p.absolutePath, content.replace(/^(## [^\n]+)\n(?!\S)/gm, "$1\nFilled content.\n"), "utf8");
+    }
+    const filled = runWiki(["forge", "plan", "demo", "test feature", "--validate", "--json"], { vault });
+    expect(filled.exitCode).toBe(0);
+    expect(filled.json().status).toBe("valid");
+  });
 });

@@ -53,14 +53,21 @@ Do not create `projects/`, `wiki/`, or `forge/` folders under the repo just beca
 
 Project research goes under `projects/<project>/research/`. Global research is only for reusable cross-project topics.
 
-## Commands
+## Agent command surface
 
-- Orient: `wiki init <project> --repo <path>`, `wiki config --effective --repo <path>`, `wiki resume <project> --repo <path> --base HEAD`
-- Retrieve: `wiki ask <project> <question>`, `wiki search <query>`
-- Freshness/repair: `wiki checkpoint <project> --repo <path> --base <rev>`, `wiki maintain <project> --repo <path> --base <rev>`, `wiki doctor <project> --repo <path> --base <rev>`
-- Research/source: `wiki research file|ingest ... --project <project>` and `wiki source ingest --project <project> --topic <topic> ...`
-- Workflow truth from Forge: `wiki forge next <project> --repo <path>`, `wiki forge status <project> [slice-id] --repo <path>`
-- Do not write lifecycle markdown directly; use `wiki handover`, `wiki forge plan`, or `wiki forge next` commands.
+Only use these commands directly:
+
+```
+wiki resume <project> --repo <path> --base <rev>    # start session
+wiki forge next <project> --json                    # get next action
+wiki handover <project> --repo <path> --json        # end session
+wiki ask <project> <question...>                    # retrieve knowledge
+wiki search [--hybrid] <query...>                   # search vault
+```
+
+For research: `wiki research file <topic> --project <project> <title>`
+
+All freshness/repair commands (checkpoint, maintain, doctor, refresh) are internal — driven by phase packets from `forge next`.
 
 ## Phase packet contract
 
