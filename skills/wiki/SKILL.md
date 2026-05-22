@@ -69,6 +69,7 @@ If a Forge `phasePacket` is present, do not override it with wiki-layer guesses.
 ## Forge integration
 
 Load this skill when work is memory, freshness, vault, research, or handover oriented.
+Before changing files, ensure /wiki and /forge skills are loaded.
 If the task becomes tracked implementation, return to `/forge`.
 Run `wiki forge next` or `wiki forge status` instead of inventing workflow steps.
 

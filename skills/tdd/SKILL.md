@@ -64,7 +64,7 @@ RED→GREEN: test2→impl2
 ## Forge integration
 
 Load this skill when the phase packet lists `tdd`.
-Record red/green with `wiki forge tdd cycle <project> <slice>`.
+Before changing files, ensure /wiki and /forge skills are loaded.
+Record red/green with `wiki forge tdd cycle <project> <slice>`; the preferred `tdd cycle` command may use different red and green commands when they share a `--test` path.
 Record targeted verification with `wiki forge evidence <project> <slice> verify`.
-the preferred `tdd cycle` command may use different red and green commands when they share a `--test` path.
 **After TDD completes:** return to `/forge` — run `wiki forge next` to advance.

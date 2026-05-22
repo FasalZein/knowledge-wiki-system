@@ -47,6 +47,7 @@ Use the operator commands below for production work; internal commands are phase
 - Orient/freshness: `wiki resume <project> --repo <path> --base <rev>`, `wiki checkpoint <project> --repo <path> --base <rev>`
 - Inspect: `wiki forge next <project> --repo <path> --json`, `wiki forge status <project> [slice] --repo <path> --json`, `wiki forge help`
 - Plan: `wiki plan <project> <feature> --file <answer.md> --json`, `wiki forge plan <project> <feature-name> --repo <path>`
+- Scaffold: `wiki forge plan <project> <feature-name> --scaffold --json` (creates files for agent to fill)
 - Run: `wiki forge run <project> [slice-id] --repo <path>`
 - Improve/grill: `wiki forge improve <project> --json`, `wiki forge grill record <project> ... --json`
 
@@ -81,6 +82,7 @@ Create a handover when work stops unfinished or context risk is high. Use `wiki 
 ## Forge integration
 
 Load this skill for tracked implementation work.
+Before changing files, ensure /wiki and /forge skills are loaded.
 After Forge work completes: run `wiki forge next` to discover the next lifecycle action.
 Use `/wiki` only for memory, freshness, vault, or research context.
 
