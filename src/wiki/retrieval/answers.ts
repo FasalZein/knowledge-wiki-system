@@ -40,7 +40,17 @@ function serializeAnswerSources(sources: import("../../types").AnswerSource[]) {
     score: source.result.score,
     adjustedScore: source.adjustedScore,
     evidence: source.evidence,
+    ...(source.tier === "direct" && source.note?.content && source.evidence.lineNumber
+      ? { context: extractSurroundingContext(source.note.content, source.evidence.lineNumber, 5) }
+      : {}),
   }));
+}
+
+function extractSurroundingContext(content: string, lineNumber: number, radius: number): string {
+  const lines = content.split("\n");
+  const start = Math.max(0, lineNumber - 1 - radius);
+  const end = Math.min(lines.length, lineNumber + radius);
+  return lines.slice(start, end).join("\n").slice(0, 1000);
 }
 
 export async function fileResearch(args: string[]) {
